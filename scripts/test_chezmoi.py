@@ -184,8 +184,10 @@ class Deployment(unittest.TestCase):
         apps = self.dest / "Applications"
         apps.mkdir()
         expected = set()
-        for suffix in ("", " - Insiders"):
-            self.fixture(f"private_Library/private_Application Support/Code{suffix}/User/settings.json")
+        source = "private_Library/private_Application Support/private_Code/User/settings.json"
+        content = (ROOT / "home" / source).read_text()
+        self.fixture(source, content)
+        self.fixture("private_Library/private_Application Support/Code - Insiders/User/settings.json")
         for suffix, enable in [("", True), (" - Insiders", True), ("", False),
                                (" - Insiders", False)]:
             bundle = apps / f"Visual Studio Code{suffix}.app"
@@ -197,6 +199,12 @@ class Deployment(unittest.TestCase):
                 bundle.rmdir()
                 expected.remove(settings)
             self.assertEqual(self.files(), expected)
+        self.install("code")
+        self.cm("apply")
+        code = self.dest / "Library/Application Support/Code"
+        self.assertEqual(code.stat().st_mode & 0o777, 0o700)
+        self.assertEqual((code / "User/settings.json").read_text(), content)
+        self.assertFalse((code.parent / "Code - Insiders").exists())
 
     def test_sheldon_plugin(self):
         self.cm("--promptDefaults", init=True)
