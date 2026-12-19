@@ -118,6 +118,29 @@ class Deployment(unittest.TestCase):
         self.cm("verify")
         self.assertEqual(local.read_text(), "-- local\n")
 
+    def test_lazyvim_profile(self):
+        self.cm("--prompt", "--promptDefaults", "--promptBool",
+                "Enable LazyVim configuration=true", init=True)
+        name = "dot_config/lazy-vim/lazy-lock.json"
+        self.fixture(name, (ROOT / "home" / name).read_text())
+        self.fixture("dot_config/nvim/lazy-lock.json", "{}\n")
+        self.assertEqual(self.files(), set())
+        self.install("nvim")
+        self.cm("apply")
+        lock = self.dest / ".config/lazy-vim/lazy-lock.json"
+        normal = self.dest / ".config/nvim/lazy-lock.json"
+        updated = json.loads(lock.read_text())
+        updated["LazyVim"]["commit"] = "a" * 40
+        lock.write_text(json.dumps(updated) + "\n")
+        self.cm("re-add", lock)
+        self.assertEqual((self.source / "home" / name).read_text(), lock.read_text())
+        self.assertEqual(normal.read_text(), "{}\n")
+        self.cm("verify")
+        self.cm("--prompt", "--promptDefaults", init=True)
+        self.assertEqual(self.files(), {".config/nvim/lazy-lock.json"})
+        self.cm("apply")
+        self.assertTrue(lock.is_file())
+
     def test_starship_layouts(self):
         self.install("starship")
         for name in ("dot_config/starship.toml.tmpl", ".chezmoitemplates/starship/common.toml"):

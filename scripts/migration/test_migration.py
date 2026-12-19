@@ -59,6 +59,23 @@ class RecoveryTest(unittest.TestCase):
         self.job.load(self.folder.name, "all", True)
         self.assertTrue(any(self.folder.glob("restore-*/.zshrc")))
 
+    def test_restore_disabled_lazyvim(self):
+        link = self.home / ".config/lazy-vim"
+        source = self.repo / "mac/lazy-vim"
+        source.mkdir()
+        (source / "init.lua").write_text("original")
+        (source / ".nvimlog").write_text("local log")
+        link.symlink_to(source)
+        self.folder = self.job.backup("lazy-vim")
+        link.rename(self.folder / "previous-link")
+        source.rename(self.folder / "previous-source")
+        self.restore("lazy-vim", True)
+        self.assertFalse(link.is_symlink())
+        self.restore("lazy-vim")
+        self.assertEqual(link.readlink(), source)
+        self.assertEqual((link / ".nvimlog").read_text(), "local log")
+        self.job.load(self.folder.name, "lazy-vim", True)
+
     def test_absent_needs_explicit_ownership(self):
         vim = self.home / ".vimrc"
         vim.write_text("new")
