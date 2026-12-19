@@ -32,7 +32,6 @@ link_config() {
 
 link_config "$DOTFILES_DIR/nvim" "$CONFIG_DIR/nvim"
 link_config "$DOTFILES_DIR/sheldon" "$CONFIG_DIR/sheldon"
-link_config "$DOTFILES_DIR/zed/settings.json" "$CONFIG_DIR/zed/settings.json"
 link_config "$DOTFILES_DIR/zsh-abbr" "$CONFIG_DIR/zsh-abbr"
 link_config "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
 link_config "$DOTFILES_DIR/zsh/.zsh.d" "$HOME/.zsh.d"

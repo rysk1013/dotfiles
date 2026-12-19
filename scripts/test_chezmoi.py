@@ -154,6 +154,31 @@ class Deployment(unittest.TestCase):
         self.cm(init=True)
         self.assertEqual(self.files(), set())
 
+    def test_zed(self):
+        self.cm("--promptDefaults", init=True)
+        source = "dot_config/zed/private_settings.json"
+        content = (ROOT / "home" / source).read_text()
+        self.fixture(source, content)
+        target = self.dest / ".config/zed/settings.json"
+        target.parent.mkdir(parents=True)
+        keymap = target.with_name("keymap.json")
+        keymap.write_text("local")
+        self.cm("apply")
+        self.assertFalse(target.exists())
+        bundle = self.dest / "Applications/Zed.app"
+        bundle.mkdir(parents=True)
+        self.cm("apply")
+        self.assertEqual(target.read_text(), content)
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(keymap.read_text(), "local")
+        bundle.rmdir()
+        self.assertEqual(self.files(), set())
+        self.install("zed")
+        self.assertEqual(self.files(), {".config/zed/settings.json"})
+        self.os_name = "windows"
+        self.cm(init=True)
+        self.assertEqual(self.files(), set())
+
     def test_editors(self):
         self.cm("--promptDefaults", init=True)
         apps = self.dest / "Applications"
