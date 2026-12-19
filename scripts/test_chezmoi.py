@@ -1,0 +1,142 @@
+"""Exercise the deployment rules with a disposable source, config and destination."""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CHEZMOI = shutil.which("chezmoi")
+
+
+class Deployment(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.source = self.base / "dotfiles"
+        self.dest = self.base / "dest"
+        self.config = self.base / "chezmoi.toml"
+        self.bin = self.base / "bin"
+        self.os_name = "darwin"
+        for path in (self.source / "home", self.dest, self.bin):
+            path.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(self.source)], check=True)
+        for name in (".chezmoiroot", "home/.chezmoi.toml.tmpl", "home/.chezmoiignore"):
+            shutil.copyfile(ROOT / name, self.source / name)
+        self.config.touch()
+        # Isolate system-wide .app probes from applications actually installed on the host.
+        rules = self.source / "home/.chezmoiignore"
+        rules.write_text(rules.read_text().replace('"/Applications"', '"./mock-apps"'))
+        (self.source / "outside").touch()
+
+    def cm(self, *args, init=False):
+        cmd = [CHEZMOI, "--destination", self.dest, "--config", self.config,
+               "--cache", self.base / "cache", "--persistent-state", self.base / "state",
+               "--override-data", json.dumps({"chezmoi": {
+                   "os": self.os_name, "homeDir": str(self.dest)}})]
+        if init:
+            # init reads the native OS before --override-data takes effect.
+            template = "home/.chezmoi.toml.tmpl"
+            contents = (ROOT / template).read_text()
+            (self.source / template).write_text(
+                contents.replace(".chezmoi.os", json.dumps(self.os_name)))
+            cmd.extend(["--source", self.source, "init", "--config-path", self.config, "--force"])
+        result = subprocess.run([*cmd, *args], cwd=self.base, text=True, capture_output=True,
+                                stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=str(self.bin)))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def fixture(self, name, content="managed\n"):
+        path = self.source / "home" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+
+    def install(self, *names):
+        for name in names:
+            (self.bin / name).symlink_to("/usr/bin/true")
+
+    def files(self):
+        return set(self.cm("managed", "--include=files").splitlines())
+
+    def test_initialization_and_flags(self):
+        self.install("bash", "vim", "nvim")
+        for name in ("dot_bashrc", "dot_vimrc", "dot_config/lazy-vim/init.lua", "unknown"):
+            self.fixture(name)
+        self.cm("--promptDefaults", init=True)
+        self.assertEqual(self.files(), set())
+        for question, expected in [("Bash", ".bashrc"), ("Vim", ".vimrc"),
+                                   ("LazyVim", ".config/lazy-vim/init.lua")]:
+            self.cm("--prompt", "--promptBool", f"Enable {question} configuration=true",
+                    "--promptDefaults", init=True)
+            self.cm(init=True)
+            self.assertEqual(self.files(), {expected})
+        self.cm("apply")
+        self.cm("--prompt", "--promptDefaults", init=True)
+        self.cm("apply")
+        self.assertEqual(self.files(), set())
+        self.assertTrue((self.dest / ".config/lazy-vim/init.lua").is_file())
+
+    def test_install_and_remove(self):
+        self.cm("--promptDefaults", init=True)
+        self.fixture("dot_config/tmux/tmux.conf")
+        self.cm("apply")
+        target = self.dest / ".config/tmux/tmux.conf"
+        self.assertFalse(target.parent.exists())
+        self.install("tmux")
+        self.cm("apply")
+        self.assertEqual(target.read_text(), "managed\n")
+        self.cm("verify")
+        (self.bin / "tmux").unlink()
+        target.write_text("local")
+        self.cm("apply")
+        self.assertEqual(target.read_text(), "local")
+
+    def test_windows_and_unsupported_os(self):
+        self.install("starship", "wezterm", "zsh")
+        self.fixture("dot_config/starship.toml")
+        self.fixture("dot_config/wezterm/wezterm.lua")
+        self.fixture("dot_zshrc")
+        self.os_name = "windows"
+        self.cm(init=True)
+        self.assertEqual(self.files(), {".config/starship.toml", ".config/wezterm/wezterm.lua"})
+        self.os_name = "linux"
+        self.cm(init=True)
+        self.assertEqual(self.files(), set())
+
+    def test_editors(self):
+        self.cm("--promptDefaults", init=True)
+        apps = self.dest / "Applications"
+        apps.mkdir()
+        expected = set()
+        for suffix in ("", " - Insiders"):
+            self.fixture(f"Library/Application Support/Code{suffix}/User/settings.json")
+        for suffix, enable in [("", True), (" - Insiders", True), ("", False),
+                               (" - Insiders", False)]:
+            bundle = apps / f"Visual Studio Code{suffix}.app"
+            settings = f"Library/Application Support/Code{suffix}/User/settings.json"
+            if enable:
+                bundle.mkdir()
+                expected.add(settings)
+            else:
+                bundle.rmdir()
+                expected.remove(settings)
+            self.assertEqual(self.files(), expected)
+
+    def test_sheldon_plugin(self):
+        self.cm("--promptDefaults", init=True)
+        self.install("zsh", "sheldon")
+        self.fixture("dot_config/zsh-abbr/user-abbreviations")
+        self.assertEqual(self.files(), set())
+        name = "dot_config/sheldon/plugins.toml"
+        self.fixture(name, "[plugins]\n")
+        self.assertEqual(self.files(), {".config/sheldon/plugins.toml"})
+        self.fixture(name, "[plugins.zsh-abbr]\n")
+        self.assertIn(".config/zsh-abbr/user-abbreviations", self.files())
+
+
+if __name__ == "__main__":
+    unittest.main()

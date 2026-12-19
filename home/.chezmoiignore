@@ -1,0 +1,129 @@
+# Only deploy explicitly enabled targets, including their parent directories.
+**
+
+# Application detection
+{{ $hasStarship := lookPath "starship" }}
+{{ $hasWezTerm := lookPath "wezterm" }}
+{{ $hasZsh := lookPath "zsh" }}
+{{ $hasSheldon := lookPath "sheldon" }}
+{{ $hasBottom := lookPath "btm" }}
+{{ $hasHerdr := lookPath "herdr" }}
+{{ $hasLeaf := lookPath "leaf" }}
+{{ $hasTmux := lookPath "tmux" }}
+{{ $hasYazi := lookPath "yazi" }}
+{{ $hasNvim := lookPath "nvim" }}
+{{ $hasBash := lookPath "bash" }}
+{{ $hasVim := lookPath "vim" }}
+{{ $hasZed := lookPath "zed" }}
+{{ $hasGhostty := lookPath "ghostty" }}
+{{ $hasCode := lookPath "code" }}
+{{ $hasInsiders := lookPath "code-insiders" }}
+{{ if .isMac }}
+{{   range $dir := list "/Applications" (joinPath .chezmoi.homeDir "Applications") }}
+{{     $hasWezTerm = or $hasWezTerm (stat (joinPath $dir "WezTerm.app")) }}
+{{     $hasZed = or $hasZed (stat (joinPath $dir "Zed.app")) }}
+{{     $hasGhostty = or $hasGhostty (stat (joinPath $dir "Ghostty.app")) }}
+{{     $hasCode = or $hasCode (stat (joinPath $dir "Visual Studio Code.app")) }}
+{{     $hasInsiders = or $hasInsiders (stat (joinPath $dir "Visual Studio Code - Insiders.app")) }}
+{{   end }}
+{{ end }}
+
+# Common
+{{ if and (or .isMac .isWindows) $hasStarship }}
+!.config/
+!.config/starship.toml
+{{ end }}
+{{ if and (or .isMac .isWindows) $hasWezTerm }}
+!.config/
+!.config/wezterm/
+!.config/wezterm/**
+{{ end }}
+
+# macOS
+{{ if .isMac }}
+{{ if $hasZsh }}
+!.zshrc
+!.zsh.d/
+!.zsh.d/**
+{{ end }}
+{{ if and $hasZsh $hasSheldon }}
+!.config/
+!.config/sheldon/
+!.config/sheldon/plugins.toml
+{{ if stat (joinPath .chezmoi.sourceDir "dot_config/sheldon/plugins.toml") }}
+{{ $plugins := (include "dot_config/sheldon/plugins.toml" | fromToml).plugins }}
+{{ if hasKey $plugins "zsh-abbr" }}
+!.config/zsh-abbr/
+!.config/zsh-abbr/user-abbreviations
+{{ end }}
+{{ end }}
+{{ end }}
+{{ if $hasBottom }}
+!.config/
+!.config/bottom/
+!.config/bottom/bottom.toml
+{{ end }}
+{{ if $hasHerdr }}
+!.config/
+!.config/herdr/
+!.config/herdr/config.toml
+{{ end }}
+{{ if $hasLeaf }}
+!.config/
+!.config/leaf/
+!.config/leaf/**
+{{ end }}
+{{ if $hasTmux }}
+!.config/
+!.config/tmux/
+!.config/tmux/**
+{{ end }}
+{{ if $hasYazi }}
+!.config/
+!.config/yazi/
+!.config/yazi/**
+{{ end }}
+{{ if $hasNvim }}
+!.config/
+!.config/nvim/
+!.config/nvim/**
+{{ end }}
+{{ if $hasZed }}
+!.config/
+!.config/zed/
+!.config/zed/settings.json
+{{ end }}
+{{ if or $hasGhostty $hasCode $hasInsiders }}
+!Library/
+!Library/Application Support/
+{{ end }}
+{{ if $hasGhostty }}
+!Library/Application Support/com.mitchellh.ghostty/
+!Library/Application Support/com.mitchellh.ghostty/config.ghostty
+{{ end }}
+{{ if $hasCode }}
+!Library/Application Support/Code/
+!Library/Application Support/Code/User/
+!Library/Application Support/Code/User/settings.json
+{{ end }}
+{{ if $hasInsiders }}
+!Library/Application Support/Code - Insiders/
+!Library/Application Support/Code - Insiders/User/
+!Library/Application Support/Code - Insiders/User/settings.json
+{{ end }}
+{{ end }}
+
+# Windows: keep PowerShell and AutoHotkey excluded until their paths are verified.
+
+# Optional
+{{ if and .isMac (get . "useBash") $hasBash }}
+!.bashrc
+{{ end }}
+{{ if and .isMac (get . "useVim") $hasVim }}
+!.vimrc
+{{ end }}
+{{ if and .isMac (get . "useLazyVim") $hasNvim }}
+!.config/
+!.config/lazy-vim/
+!.config/lazy-vim/**
+{{ end }}

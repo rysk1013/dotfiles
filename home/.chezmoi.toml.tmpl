@@ -1,0 +1,19 @@
+{{- $isMac := eq .chezmoi.os "darwin" -}}
+{{- $isWindows := eq .chezmoi.os "windows" -}}
+{{- $useBash := false -}}
+{{- $useVim := false -}}
+{{- $useLazyVim := false -}}
+{{- if $isMac -}}
+{{-   $useBash = promptBoolOnce . "useBash" "Enable Bash configuration" false -}}
+{{-   $useVim = promptBoolOnce . "useVim" "Enable Vim configuration" false -}}
+{{-   $useLazyVim = promptBoolOnce . "useLazyVim" "Enable LazyVim configuration" false -}}
+{{- end -}}
+# .chezmoiroot selects home/ inside this working tree.
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+isMac = {{ $isMac }}
+isWindows = {{ $isWindows }}
+useBash = {{ $useBash }}
+useVim = {{ $useVim }}
+useLazyVim = {{ $useLazyVim }}
