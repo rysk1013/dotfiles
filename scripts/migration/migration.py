@@ -348,7 +348,6 @@ def windows_targets(filename):
 
 
 def main():
-    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     for action in ("backup", "restore", "verify"):
@@ -374,6 +373,8 @@ def main():
     repo = args.repo.resolve(strict=True)
     job = Migration(Path.home().resolve(), repo, targets)
     if args.action == "backup":
+        # Keep backup data private without altering chezmoi verify's expected modes.
+        os.umask(0o077)
         job.backup(args.app)
     elif args.action == "verify":
         if args.applied:
