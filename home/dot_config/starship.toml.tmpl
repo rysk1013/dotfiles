@@ -1,0 +1,36 @@
+palette = "tokyonight"
+
+format = """
+[░▒▓](lavender)\
+$shell\
+$nix_shell\
+[](fg:lavender bg:blue)\
+$directory\
+[](fg:blue bg:surface)\
+$git_branch\
+$git_status\
+[](fg:surface)\
+{{ if .isMac -}}
+\n$character
+"""
+
+right_format = """
+$php\
+$nodejs\
+$golang\
+$lua\
+$time\
+"""
+
+{{ end -}}
+{{ if .isWindows -}}
+$fill\
+$php$nodejs$golang$lua$time\
+\n$character\
+"""
+
+[fill]
+symbol = " "
+
+{{ end -}}
+{{ template "starship/common.toml" . -}}

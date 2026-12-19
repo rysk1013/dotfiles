@@ -95,6 +95,18 @@ class Deployment(unittest.TestCase):
         self.cm("apply")
         self.assertEqual(target.read_text(), "local")
 
+    def test_starship_layouts(self):
+        self.install("starship")
+        for name in ("dot_config/starship.toml.tmpl", ".chezmoitemplates/starship/common.toml"):
+            self.fixture(name, (ROOT / "home" / name).read_text())
+        for system in ("darwin", "windows"):
+            self.os_name = system
+            self.cm("--promptDefaults", init=True)
+            rendered = self.cm("cat", self.dest / ".config/starship.toml")
+            self.assertIn("[palettes.tokyonight]", rendered)
+            self.assertEqual("right_format =" in rendered, system == "darwin")
+            self.assertEqual("$fill" in rendered, system == "windows")
+
     def test_windows_and_unsupported_os(self):
         self.install("starship", "wezterm", "zsh")
         self.fixture("dot_config/starship.toml")

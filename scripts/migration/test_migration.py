@@ -105,8 +105,7 @@ class RecoveryTest(unittest.TestCase):
     def test_starship_roundtrip(self):
         target = self.repo / MAC["starship"][".config/starship.toml"]
         target.parent.mkdir(parents=True)
-        original = Path(__file__).resolve().parents[2] / MAC["starship"][".config/starship.toml"]
-        target.write_bytes(original.read_bytes() if original.exists() else b'add_newline = true\n')
+        target.write_text("add_newline = true\n")
         path = self.home / ".config/starship.toml"
         path.symlink_to(target)
         snap = self.job.backup("starship")
