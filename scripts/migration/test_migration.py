@@ -89,6 +89,24 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.restore("nvim")
 
+    def test_extra_file_requires_individual_confirmation(self):
+        self.link.unlink()
+        self.link.mkdir()
+        added = self.link / "platform.lua"
+        added.write_text("new")
+        other = self.link / "local.lua"
+        other.write_text("keep")
+        confirmed = [".config/nvim/platform.lua"]
+        with self.assertRaises(ValueError):
+            self.restore("nvim", created=confirmed)
+        self.assertEqual(other.read_text(), "keep")
+        other.unlink()
+        with self.assertRaises(ValueError):
+            self.restore("nvim")
+        self.restore("nvim", created=confirmed)
+        self.assertTrue(self.link.is_symlink())
+        self.assertEqual(next(self.folder.glob("restore-*/.config/nvim/platform.lua")).read_text(), "new")
+
     def test_legacy_target_conflict(self):
         self.link.unlink()
         (self.source / "init.lua").write_text("independent change")

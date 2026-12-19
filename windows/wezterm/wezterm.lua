@@ -4,13 +4,13 @@ local config = wezterm.config_builder()
 config.default_prog = { 'pwsh.exe' }
 config.default_cwd = wezterm.home_dir .. "/workspace"
 config.automatically_reload_config = true
-config.font_size = 12.0
+config.font_size = 15.0
 config.use_ime = true
 config.window_background_opacity = 0.75
 config.macos_window_background_blur = 20
 config.native_macos_fullscreen_mode = false
-config.initial_cols = 200
-config.initial_rows = 200
+config.initial_cols = 160
+config.initial_rows = 160
 
 -- 起動時にウィンドウを最大化
 wezterm.on("gui-startup", function(cmd)

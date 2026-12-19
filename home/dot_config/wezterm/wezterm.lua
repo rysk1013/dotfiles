@@ -1,14 +1,18 @@
 local wezterm = require("wezterm")
+local platform = require("platform")
 local config = wezterm.config_builder()
+if platform.configure then
+	platform.configure(config)
+end
 
 config.automatically_reload_config = true
 config.font_size = 15.0
+config.initial_cols = 160
+config.initial_rows = 160
 config.use_ime = true
 config.window_background_opacity = 0.75
 config.macos_window_background_blur = 20
 config.native_macos_fullscreen_mode = false
-config.initial_cols = 160
-config.initial_rows = 160
 
 ----------------------------------------------------
 -- Tab
@@ -102,8 +106,9 @@ end)
 -- keybinds
 ----------------------------------------------------
 config.disable_default_key_bindings = true
-config.keys = require("keybinds").keys
-config.key_tables = require("keybinds").key_tables
+local keybinds = require("keybinds")
+config.keys = keybinds.keys
+config.key_tables = keybinds.key_tables
 config.leader = { key = "q", mods = "CTRL", timeout_milliseconds = 2000 }
 
 return config

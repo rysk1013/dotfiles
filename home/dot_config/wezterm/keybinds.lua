@@ -1,4 +1,5 @@
 local wezterm = require("wezterm")
+local platform = require("platform")
 local act = wezterm.action
 
 -- Show which key table is active in the status area
@@ -21,7 +22,7 @@ return {
 		--workspaceの名前変更
 		{
 			key = "$",
-			mods = "LEADER",
+			mods = platform.symbol_mods,
 			action = act.PromptInputLine({
 				description = "(wezterm) Set workspace title:",
 				action = wezterm.action_callback(function(win, pane, line)
@@ -53,21 +54,21 @@ return {
 		{ key = "Tab", mods = "CTRL", action = act.ActivateTabRelative(1) },
 		{ key = "Tab", mods = "SHIFT|CTRL", action = act.ActivateTabRelative(-1) },
 		-- Tab入れ替え
-		{ key = "{", mods = "LEADER", action = act({ MoveTabRelative = -1 }) },
+		{ key = "{", mods = platform.symbol_mods, action = act({ MoveTabRelative = -1 }) },
 		-- Tab新規作成
-		{ key = "t", mods = "SUPER", action = act({ SpawnTab = "CurrentPaneDomain" }) },
+		{ key = "t", mods = platform.tab_mods, action = act({ SpawnTab = "CurrentPaneDomain" }) },
 		-- Tabを閉じる
-		{ key = "w", mods = "SUPER", action = act({ CloseCurrentTab = { confirm = true } }) },
-		{ key = "}", mods = "LEADER", action = act({ MoveTabRelative = 1 }) },
+		{ key = "w", mods = platform.tab_mods, action = act({ CloseCurrentTab = { confirm = true } }) },
+		{ key = "}", mods = platform.symbol_mods, action = act({ MoveTabRelative = 1 }) },
 		-- 画面フルスクリーン切り替え
 		{ key = "Enter", mods = "ALT", action = act.ToggleFullScreen },
 		-- コピーモード
 		-- { key = 'X', mods = 'LEADER', action = act.ActivateKeyTable{ name = 'copy_mode', one_shot =false }, },
 		{ key = "[", mods = "LEADER", action = act.ActivateCopyMode },
 		-- コピー
-		{ key = "c", mods = "SUPER", action = act.CopyTo("Clipboard") },
+		{ key = "c", mods = platform.clipboard_mods, action = act.CopyTo("Clipboard") },
 		-- 貼り付け
-		{ key = "v", mods = "SUPER", action = act.PasteFrom("Clipboard") },
+		{ key = "v", mods = platform.clipboard_mods, action = act.PasteFrom("Clipboard") },
 		-- Panel作成 leader + r or d
 		{ key = "d", mods = "LEADER", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
 		{ key = "r", mods = "LEADER", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
@@ -87,16 +88,16 @@ return {
 		{ key = "-", mods = "CTRL", action = act.DecreaseFontSize },
 		-- フォントサイズのリセット
 		{ key = "0", mods = "CTRL", action = act.ResetFontSize },
-		-- タブ切替 Cmd + 数字
-		{ key = "1", mods = "SUPER", action = act.ActivateTab(0) },
-		{ key = "2", mods = "SUPER", action = act.ActivateTab(1) },
-		{ key = "3", mods = "SUPER", action = act.ActivateTab(2) },
-		{ key = "4", mods = "SUPER", action = act.ActivateTab(3) },
-		{ key = "5", mods = "SUPER", action = act.ActivateTab(4) },
-		{ key = "6", mods = "SUPER", action = act.ActivateTab(5) },
-		{ key = "7", mods = "SUPER", action = act.ActivateTab(6) },
-		{ key = "8", mods = "SUPER", action = act.ActivateTab(7) },
-		{ key = "9", mods = "SUPER", action = act.ActivateTab(-1) },
+		-- タブ切替 修飾キー + 数字
+		{ key = "1", mods = platform.tab_mods, action = act.ActivateTab(0) },
+		{ key = "2", mods = platform.tab_mods, action = act.ActivateTab(1) },
+		{ key = "3", mods = platform.tab_mods, action = act.ActivateTab(2) },
+		{ key = "4", mods = platform.tab_mods, action = act.ActivateTab(3) },
+		{ key = "5", mods = platform.tab_mods, action = act.ActivateTab(4) },
+		{ key = "6", mods = platform.tab_mods, action = act.ActivateTab(5) },
+		{ key = "7", mods = platform.tab_mods, action = act.ActivateTab(6) },
+		{ key = "8", mods = platform.tab_mods, action = act.ActivateTab(7) },
+		{ key = "9", mods = platform.tab_mods, action = act.ActivateTab(-1) },
 		-- コマンドパレット
 		{ key = "p", mods = "SHIFT|CTRL", action = act.ActivateCommandPalette },
 		-- 設定再読み込み

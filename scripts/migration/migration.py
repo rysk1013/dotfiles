@@ -249,7 +249,7 @@ class Migration:
 
     def restore(self, generation, app, dry_run, created):
         folder, entries, selected = self.load(generation, app, False)
-        require(set(created) <= selected.keys(), "Unknown created path")
+        confirmed = set(created)
         actions = []
         conflicts = []
         staging = folder / ("restore-" + stamp())
@@ -262,9 +262,10 @@ class Migration:
             if kind == "absent":
                 if not exists(path):
                     continue
-                if name not in created:
+                if name not in confirmed:
                     conflicts.append(f"Originally absent. Confirm migration ownership: {name}")
                     continue
+                confirmed.remove(name)
             else:
                 source = child(folder, entry["backup"])
                 if kind == "symlink":
@@ -294,11 +295,18 @@ class Migration:
                         continue
                 if kind != "absent":
                     extra = current.keys() - entry["records"].keys()
+                    for rel in sorted(extra):
+                        added = f"{name}/{rel}"
+                        if current[rel]["type"] == "file" and added in confirmed:
+                            confirmed.remove(added)
+                            extra.remove(rel)
                     if extra:
                         conflicts.append(f"Review {len(extra)} additional entries in {path}")
                         continue
             actions.append((name, path, source, target, False))
 
+        if confirmed:
+            conflicts.append(f"Unmatched created paths: {sorted(confirmed)}")
         for name, path, source, target, link_only in actions:
             if target:
                 print("Recover legacy target:", target)
