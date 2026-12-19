@@ -9,11 +9,11 @@ abbr zsource="source ~/.zshrc"
 # Zsh configuration
 # ------------------------------------------------------------------------------
 
-abbr zshrc="vim ~/.zshrc"
-abbr zshrci="vim-insiders ~/.zshrc"
-abbr zalias="vim ~/.zsh.d/alias.zsh"
-abbr zeval="vim ~/.zsh.d/eval.zsh"
-abbr zpath="vim ~/.zsh.d/path.zsh"
+abbr zshrc="chezmoi edit ~/.zshrc"
+abbr zshrci='code-insiders "$(chezmoi source-path ~/.zshrc)"'
+abbr zalias="chezmoi edit ~/.zsh.d/alias.zsh"
+abbr zeval="chezmoi edit ~/.zsh.d/eval.zsh"
+abbr zpath="chezmoi edit ~/.zsh.d/path.zsh"
 
 # ------------------------------------------------------------------------------
 # File and directory

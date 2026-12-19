@@ -43,6 +43,10 @@ zstyle ':completion:*' cache-path ~/.zsh/cache
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
 # git の補完を有効化
+if (( $+functions[compdef] == 0 )); then
+  autoload -Uz compinit
+  compinit
+fi
 autoload -Uz bashcompinit
 bashcompinit
 

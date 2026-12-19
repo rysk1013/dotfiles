@@ -223,6 +223,30 @@ class Deployment(unittest.TestCase):
         self.cm(init=True)
         self.assertEqual(self.files(), set())
 
+    @unittest.skipUnless(shutil.which("zsh"), "requires zsh")
+    def test_zsh_without_optional_tools(self):
+        self.cm("--promptDefaults", init=True)
+        self.install("zsh")
+        home = ROOT / "home"
+        for path in [home / "dot_zshrc", *sorted((home / "dot_zsh.d").glob("*.zsh"))]:
+            self.fixture(str(path.relative_to(home)), path.read_text())
+        local = self.dest / ".zsh.d/local.zsh"
+        local.parent.mkdir()
+        local.write_text("export LOCAL_SETTING=preserved\n")
+        self.cm("apply")
+        self.assertNotIn(".zsh.d/local.zsh", self.files())
+        result = subprocess.run(
+            [shutil.which("zsh"), "-ifc", """
+                source ~/.zshrc
+                [[ $LOCAL_SETTING == preserved && $VISUAL == nvim ]] || exit 1
+                [[ $aliases[zshrc] == 'chezmoi edit ~/.zshrc' ]] || exit 1
+                (( $+functions[compdef] ))
+            """], cwd=self.dest, text=True, capture_output=True, stdin=subprocess.DEVNULL,
+            env={"HOME": str(self.dest), "PATH": "/usr/bin:/bin", "TERM_PROGRAM": "kiro",
+                 "TERM": "xterm-256color"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+
     def test_sheldon_plugin(self):
         self.cm("--promptDefaults", init=True)
         self.install("zsh", "sheldon")

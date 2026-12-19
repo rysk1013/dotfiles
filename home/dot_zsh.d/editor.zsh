@@ -1,2 +1,2 @@
 export EDITOR="nvim"
-export VISULA="nvim"
+export VISUAL="nvim"

@@ -1,3 +1,5 @@
+typeset -U PATH path
+
 #### homebrew ####
 export PATH="/opt/homebrew/bin:$PATH"
 
@@ -15,3 +17,7 @@ export PATH=$GOPATH/bin:$PATH
 
 #### Ruby ####
 export PATH="$HOME/.rbenv/bin:$PATH"
+
+if [[ -d "$HOME/.local/bin" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi

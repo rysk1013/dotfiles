@@ -1,3 +1,5 @@
+(( $+parameters[ZSH_HIGHLIGHT_STYLES] )) || return 0
+
 # 文字色は彩度低めでコントラストを強調
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main)
 

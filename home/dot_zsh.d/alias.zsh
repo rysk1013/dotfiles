@@ -14,15 +14,15 @@ alias spotoff="sudo mdutil -a -i off"
 alias spoton="sudo mdutil -a -i on"
 
 # zshrc
-alias zshrc="vim ~/.zshrc"
-alias zshrci="vim-insiders ~/.zshrc"
+alias zshrc="chezmoi edit ~/.zshrc"
+alias zshrci='code-insiders "$(chezmoi source-path ~/.zshrc)"'
 alias rezshrc="source ~/.zshrc"
 
 # zsh config files
-alias al="vim ~/.zsh.d/alias.zsh"
-alias ev="vim ~/.zsh.d/eval.zsh"
-alias path="vim ~/.zsh.d/path.zsh"
-alias ss="vim ~/.config/starship.toml"
+alias al="chezmoi edit ~/.zsh.d/alias.zsh"
+alias ev="chezmoi edit ~/.zsh.d/eval.zsh"
+alias path="chezmoi edit ~/.zsh.d/path.zsh"
+alias ss="chezmoi edit ~/.config/starship.toml"
 
 # ディレクトリ詳細確認
 alias la="ls -laF"
