@@ -119,13 +119,48 @@ class Deployment(unittest.TestCase):
         self.cm(init=True)
         self.assertEqual(self.files(), set())
 
+    def test_ghostty(self):
+        self.cm("--promptDefaults", init=True)
+        source = "private_Library/private_Application Support/com.mitchellh.ghostty/config.ghostty"
+        content = (ROOT / "home" / source).read_text()
+        self.fixture(source, content)
+        name = "Library/Application Support/com.mitchellh.ghostty/config.ghostty"
+        target = self.dest / name
+        self.cm("apply")
+        self.assertFalse(target.parent.exists())
+
+        legacy = target.with_name("config")
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("local")
+        self.install("code")
+        self.cm("apply")
+        self.assertFalse(target.exists())
+        for parent in (self.dest / "Library", target.parent.parent):
+            self.assertEqual(parent.stat().st_mode & 0o777, 0o700)
+
+        bundle = self.dest / "Applications/Ghostty.app"
+        bundle.mkdir(parents=True)
+        self.assertEqual(self.files(), {name})
+        self.cm("apply")
+        self.assertEqual(target.read_text(), content)
+        bundle.rmdir()
+        target.write_text("local override")
+        self.cm("apply")
+        self.assertEqual(target.read_text(), "local override")
+        self.assertEqual(legacy.read_text(), "local")
+        self.install("ghostty")
+        self.assertEqual(self.files(), {name})
+        self.os_name = "windows"
+        self.cm(init=True)
+        self.assertEqual(self.files(), set())
+
     def test_editors(self):
         self.cm("--promptDefaults", init=True)
         apps = self.dest / "Applications"
         apps.mkdir()
         expected = set()
         for suffix in ("", " - Insiders"):
-            self.fixture(f"Library/Application Support/Code{suffix}/User/settings.json")
+            self.fixture(f"private_Library/private_Application Support/Code{suffix}/User/settings.json")
         for suffix, enable in [("", True), (" - Insiders", True), ("", False),
                                (" - Insiders", False)]:
             bundle = apps / f"Visual Studio Code{suffix}.app"

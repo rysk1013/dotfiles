@@ -30,7 +30,6 @@ link_config() {
   echo "link: $dest -> $src"
 }
 
-link_config "$DOTFILES_DIR/ghostty" "$CONFIG_DIR/ghostty"
 link_config "$DOTFILES_DIR/nvim" "$CONFIG_DIR/nvim"
 link_config "$DOTFILES_DIR/sheldon" "$CONFIG_DIR/sheldon"
 link_config "$DOTFILES_DIR/zed/settings.json" "$CONFIG_DIR/zed/settings.json"
