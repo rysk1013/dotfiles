@@ -31,7 +31,6 @@ link_config() {
 }
 
 link_config "$DOTFILES_DIR/ghostty" "$CONFIG_DIR/ghostty"
-link_config "$DOTFILES_DIR/herdr/config.toml" "$CONFIG_DIR/herdr/config.toml"
 link_config "$DOTFILES_DIR/nvim" "$CONFIG_DIR/nvim"
 link_config "$DOTFILES_DIR/sheldon" "$CONFIG_DIR/sheldon"
 link_config "$DOTFILES_DIR/tmux" "$CONFIG_DIR/tmux"
