@@ -187,7 +187,8 @@ class Deployment(unittest.TestCase):
         source = "private_Library/private_Application Support/private_Code/User/settings.json"
         content = (ROOT / "home" / source).read_text()
         self.fixture(source, content)
-        self.fixture("private_Library/private_Application Support/Code - Insiders/User/settings.json")
+        insiders = "private_Library/private_Application Support/private_Code - Insiders/User/settings.json.tmpl"
+        self.fixture(insiders, (ROOT / "home" / insiders).read_text())
         for suffix, enable in [("", True), (" - Insiders", True), ("", False),
                                (" - Insiders", False)]:
             bundle = apps / f"Visual Studio Code{suffix}.app"
@@ -205,6 +206,22 @@ class Deployment(unittest.TestCase):
         self.assertEqual(code.stat().st_mode & 0o777, 0o700)
         self.assertEqual((code / "User/settings.json").read_text(), content)
         self.assertFalse((code.parent / "Code - Insiders").exists())
+        (self.bin / "code").unlink()
+        self.install("code-insiders")
+        self.assertEqual(self.files(), {"Library/Application Support/Code - Insiders/User/settings.json"})
+        self.cm("apply")
+        preview = code.parent / "Code - Insiders"
+        self.assertEqual(preview.stat().st_mode & 0o777, 0o700)
+        rendered = (preview / "User/settings.json").read_text()
+        for key in ("terminal.external.windowsExec", "terminal.integrated.shell.windows",
+                    "terminal.integrated.defaultProfile.windows", "php.validate.executablePath",
+                    "phpcbf.bat"):
+            self.assertNotIn(key, rendered)
+        self.assertIn('"phpcbf.onsave"', rendered)
+        self.assertEqual((code / "User/settings.json").read_text(), content)
+        self.os_name = "windows"
+        self.cm(init=True)
+        self.assertEqual(self.files(), set())
 
     def test_sheldon_plugin(self):
         self.cm("--promptDefaults", init=True)
