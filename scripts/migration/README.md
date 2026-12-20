@@ -37,6 +37,25 @@ WezTerm は移行時に追加したファイルを確認し、復旧時の dry-r
 
 ## Windows（実機確認待ち）
 
+### 配置先の確認
+
+普段使う WezTerm の PowerShell で、リポジトリ直下から次を実行する。単独でコピーした場合はスクリプトのパスを読み替える。
+
+```powershell
+./scripts/migration/windows/inspect.ps1
+```
+
+設定ファイルを変更せず、検出したコマンドと設定パスの候補、種類、リンク先を JSON で画面に表示する。共有時はユーザー名などを伏せてよい。設定内容やプロファイル本文の共有は不要。
+
+- PowerShell は普段使うホストの `$PROFILE` を確認する。Starship は `STARSHIP_CONFIG` とプロファイルの初期化処理を照合する。
+- WezTerm は `WEZTERM_CONFIG_FILE` と起動オプションを確認する。リンク先がディレクトリの場合はその中の設定と管理外ファイルも別途確認する。
+- AutoHotkey は既存のショートカットなどから起動するスクリプトを確認し、必要なら `-AutoHotkeyScript '実際の絶対パス'` を指定して再実行する。自動起動は登録しない。
+- PATH 外のアプリや Scoop の別の導入先は手動で照合する。候補が複数ある場合や読み込み先が不明な場合は配置を保留する。
+
+### バックアップ
+
+確認結果の JSON はそのまま `--targets` には使えない。
+
 実機で確認した4件のホーム相対パスを、端末固有の JSON オブジェクトに記入する。キーは starship（starship.toml）、wezterm（wezterm ディレクトリ）、powershell（Microsoft.PowerShell_profile.ps1）、autohotkey（script.ahk）。絶対パスや親ディレクトリへの参照は指定できない。実際の構成が異なる場合は対象定義を先に見直す。
 
 ```powershell
