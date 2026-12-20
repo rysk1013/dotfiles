@@ -80,6 +80,30 @@ class Deployment(unittest.TestCase):
         self.assertEqual(self.files(), set())
         self.assertTrue((self.dest / ".config/lazy-vim/init.lua").is_file())
 
+    def test_optional_bash_and_vim(self):
+        for name in ("dot_bashrc", "dot_vimrc"):
+            self.fixture(name, (ROOT / "home" / name).read_text())
+        self.cm("--promptDefaults", init=True)
+        self.cm("apply")
+        for question, name, target in (("Bash", "dot_bashrc", ".bashrc"),
+                                       ("Vim", "dot_vimrc", ".vimrc")):
+            path = self.dest / target
+            self.assertFalse(path.exists())
+            self.cm("--prompt", "--promptDefaults", "--promptBool",
+                    f"Enable {question} configuration=true", init=True)
+            self.assertEqual(self.files(), set())
+            self.install(question.lower())
+            self.assertEqual(self.files(), {target})
+            self.cm("apply")
+            self.cm("verify")
+            self.assertEqual(path.read_bytes(), (ROOT / "home" / name).read_bytes())
+            self.assertEqual(Path(self.cm("source-path", path).strip()), self.source / "home" / name)
+            self.cm("--prompt", "--promptDefaults", init=True)
+            path.write_text("local\n")
+            self.cm("apply")
+            self.assertEqual(self.files(), set())
+            self.assertEqual(path.read_text(), "local\n")
+
     def test_install_and_remove(self):
         self.cm("--promptDefaults", init=True)
         self.fixture("dot_config/tmux/tmux.conf")

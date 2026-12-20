@@ -22,11 +22,11 @@ shopt -s histappend
 PROMPT_COMMAND='history -a'
 
 # エイリアス
-# .bashrcを開く（VScode）
-alias bashrc="code ~/.bashrc"
+# .bashrc の管理元を開く（VS Code）
+alias bashrc='code "$(chezmoi source-path ~/.bashrc)"'
 
-# .bashrcを開く（VScode-insiders）
-alias cibashrc="code-insiders ~/.bashrc"
+# .bashrc の管理元を開く（VS Code Insiders）
+alias cibashrc='code-insiders "$(chezmoi source-path ~/.bashrc)"'
 
 # code-insidersでファイルを開く
 alias ci='code-insiders'
