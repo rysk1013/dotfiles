@@ -4,7 +4,7 @@ Mac の設定は [home/](home/) を管理元として chezmoi で配置する。
 
 ## Mac の初回セットアップ
 
-既存の設定や旧 dotfiles へのリンクがある場合は、適用前に [保存・復旧手順](scripts/migration/README.md) を確認し、対象を退避する。
+既存の設定や旧 dotfiles へのリンクがある場合は、先に [既存端末の移行手順](docs/migration.md) に沿って対象を退避する。
 
 1. Git と Homebrew を用意し、`brew install chezmoi` で chezmoi を導入する。
 2. リポジトリを手動で clone する。既に clone 済みならその作業ツリーを使う。
@@ -25,6 +25,14 @@ Bash・Vim・LazyVim の質問は必要な項目だけ有効にする。既定�
 chezmoi apply
 chezmoi verify
 ```
+
+## 運用ガイド
+
+- [配置先とアプリの検出条件](docs/targets.md)
+- [日常の編集、アプリによる変更の取り込み、Git での共有](docs/editing.md)
+- [旧構成からの移行と Git での比較](docs/migration.md)
+- [設定とシンボリックリンクの復旧](docs/recovery.md)
+- [iTerm2 のプロファイルの取り込みと復旧](optional/mac/iterm2/README.md)
 
 ## Mac のパッケージ導入
 
