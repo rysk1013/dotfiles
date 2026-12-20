@@ -12,7 +12,7 @@
   // ファイル保存時、同時に行われるアクション
   "editor.codeActionsOnSave": {
     // 拡張機能Prettierのチェックを走らせる
-    "source.fixAll.prettier": true
+    "source.fixAll.prettier": "explicit"
   },
   // ファイル保存時、最終行に改行を挿入する
   "files.insertFinalNewline": true,
@@ -38,7 +38,7 @@
   // エディタ全体のUIに関する設定
   // ====================================
   // テーマカラー
-  "workbench.colorTheme": "Default Dark+",
+  "workbench.colorTheme": "Dark+",
   // ミニマップを表示する
   "editor.minimap.enabled": false,
   // ファイルのパンくずリストを表示する
@@ -110,7 +110,7 @@
   // エディタのキャレットアニメーション
   "editor.cursorBlinking": "smooth",
   // マウスホバーで定義の表示
-  "editor.hover.enabled": true,
+  "editor.hover.enabled": "on",
   // ====================================
   // エディタのタイポグラフィーに関する設定
   // ====================================
@@ -611,7 +611,7 @@
   // 拡張機能の設定
   // ====================================
   // 拡張機能を自動更新
-  "extensions.autoUpdate": true,
+  "extensions.autoUpdate": "on",
   // 拡張機能のレコメンドを非表示
   "extensions.ignoreRecommendations": true,
   // ------------------------------------
