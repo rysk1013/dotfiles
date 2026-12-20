@@ -18,8 +18,10 @@
 {{ $hasGhostty := lookPath "ghostty" }}
 {{ $hasCode := lookPath "code" }}
 {{ $hasInsiders := lookPath "code-insiders" }}
+{{ $hasITerm2 := false }}
 {{ if .isMac }}
 {{   range $dir := list "/Applications" (joinPath .chezmoi.homeDir "Applications") }}
+{{     $hasITerm2 = or $hasITerm2 (stat (joinPath $dir "iTerm.app")) (stat (joinPath $dir "iTerm2.app")) }}
 {{     $hasWezTerm = or $hasWezTerm (stat (joinPath $dir "WezTerm.app")) }}
 {{     $hasZed = or $hasZed (stat (joinPath $dir "Zed.app")) }}
 {{     $hasGhostty = or $hasGhostty (stat (joinPath $dir "Ghostty.app")) }}
@@ -93,9 +95,14 @@
 !.config/zed/
 !.config/zed/settings.json
 {{ end }}
-{{ if or $hasGhostty $hasCode $hasInsiders }}
+{{ if or $hasGhostty $hasCode $hasInsiders $hasITerm2 }}
 !Library/
 !Library/Application Support/
+{{ end }}
+{{ if $hasITerm2 }}
+!Library/Application Support/iTerm2/
+!Library/Application Support/iTerm2/DynamicProfiles/
+!Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json
 {{ end }}
 {{ if $hasGhostty }}
 !Library/Application Support/com.mitchellh.ghostty/

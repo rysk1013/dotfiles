@@ -38,6 +38,7 @@ Bash・Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md)
 
 | `--app` | 管理元 | Mac の配置先 | 条件 |
 |---|---|---|---|
+| 個別管理 | `private_Library/private_Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `~/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `iTerm.app` または `iTerm2.app` |
 | `ghostty` | `private_Library/private_Application Support/com.mitchellh.ghostty/config.ghostty` | `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` | `ghostty` または `Ghostty.app` |
 | `vscode` | `private_Library/private_Application Support/private_Code/User/settings.json` | `~/Library/Application Support/Code/User/settings.json` | `code` または `Visual Studio Code.app` |
 | `vscode-insiders` | `private_Library/private_Application Support/private_Code - Insiders/User/settings.json.tmpl` | `~/Library/Application Support/Code - Insiders/User/settings.json` | `code-insiders` または `Visual Studio Code - Insiders.app` |
@@ -47,7 +48,7 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 ## 自動配置しないもの
 
 - [Karabiner-Elements](../optional/mac/karabiner-elements/) のルールは Git で内容と履歴だけを管理する。
-- [iTerm2](../optional/mac/iterm2/README.md) の Default は手動で取り込む。フォント導入は別操作。
+- [iTerm2](../optional/mac/iterm2/README.md) の既定プロファイルの選択とフォント導入は手動で行う。
 - [Homebrew](../packages/mac/Brewfile) と VS Code の拡張機能は必要なときだけ手動で導入する。
 - ローカルの `multipass.zsh`、`pnpm.zsh`、セッション、ログ、キャッシュ、秘密鍵、認証情報は取り込まない。
 

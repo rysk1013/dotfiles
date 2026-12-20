@@ -1,37 +1,47 @@
-# iTerm2 の Default プロファイル
+# iTerm2 の dotfiles プロファイル
 
-`Default.json` は手動で取り込む。chezmoi の通常の適用には含まれない。次の操作はリポジトリ直下で行う。Swift が使える Mac が必要。
+[Dynamic Profiles](https://iterm2.com/documentation-dynamic-profiles.html) を使う。Mac で iTerm2 を検出すると、chezmoi が [dotfiles.json](../../../home/private_Library/private_Application%20Support/iTerm2/DynamicProfiles/dotfiles.json) を配置する。通常プロファイルの Default と既定の選択はそのまま残る。既存プロファイルと GUID が重複すると読み込まれないため、管理元の専用 GUID を維持する。
 
-## 変更の確認と取り込み
+## 適用と確認
 
-iTerm2 を終了し、別のターミナルで実行する。
-
-```sh
-swift scripts/migration/mac/iterm2.swift --check optional/mac/iterm2/Default.json
-```
-
-表示された変更項目を確認し、取り込む場合だけ次を実行する。
+初回は同じファイル名やプロファイル名、GUID が既に使われていないことを確認する。競合があれば適用を止める。フォントは JetBrainsMono Nerd Font Mono を別途用意する。`font.sh` は自動実行しない。
 
 ```sh
-swift scripts/migration/mac/iterm2.swift --apply optional/mac/iterm2/Default.json
+profile="$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
+chezmoi diff "$profile"
+chezmoi apply "$profile"
+chezmoi verify "$profile"
 ```
 
-同じ GUID を持つ既存の `Default` が1件の場合に限り更新する。プロファイルを新規作成したり、既定の選択を切り替えたりしない。カスタム設定フォルダを使用している場合は処理を停止する。
+1. iTerm2 の Profiles メニューから `dotfiles` を選び、新しいウィンドウを開く。
+2. 70列×20行、フォントサイズ18、スクロールバック1,000行、選択と検索の配色を確認する。既存の Default も選べることを確認する。
+3. 常用する場合だけ、変更前の既定プロファイル名を控え、Settings → Profiles で `dotfiles` を既定にする。新しいウィンドウで反映を確認する。
 
-変更前のプロファイルは `~/.dotfiles-backups/iterm2/<保存ID>/Default.json` に保存する。出力された保存先を控えておく。差分がなければ保存も更新も行わない。起動後に対象のプロファイルを選び、表示とスクロールバックを確認する。
+変更は管理元 JSON に加え、差分を確認して再適用する。アプリを削除しても配置済みの JSON は残る。
 
-## 復旧
+## 切り戻し
 
-iTerm2 を終了し、対象の保存 ID を指定する。最初に差分を確認し、復旧するときだけ最後の行を実行する。
+以前のプロファイルを既定に戻す。追加したプロファイルも外す場合は、上記の `profile` を設定し、次の操作で対象ファイルだけを退避する。
+
+```sh
+backup=$(mktemp -d "$HOME/iterm2-backup.XXXXXXXX") && mv -n "$profile" "$backup/"
+```
+
+管理対象のまま次の apply を実行すると、再配置するか確認を求められる場合がある。恒久的に外す場合は管理元の追加と配置条件も戻す。他の Dynamic Profiles と通常プロファイルが残っていることを確認する。
+
+一時退避から戻す場合は、同じシェルで次を実行する。配置先に別のファイルがある場合は上書きせず、差分を確認する。
+
+```sh
+mv -n "$backup/dotfiles.json" "$profile"
+chezmoi verify "$profile"
+```
+
+## 移行前の Default 自体を復元する場合
+
+旧方式で更新した Default の復元に限り、移行用の Swift ツールを使う。通常の切り戻しには不要。iTerm2 を終了し、リポジトリ直下で保存 ID を指定する。差分を確認し、復元するときだけ最後の行を実行する。
 
 ```sh
 backup="$HOME/.dotfiles-backups/iterm2/<保存ID>/Default.json"
 swift scripts/migration/mac/iterm2.swift --check "$backup"
 swift scripts/migration/mac/iterm2.swift --apply "$backup"
 ```
-
-復旧前の状態も別の保存 ID に退避する。書き込み後の検証で失敗した場合は、退避先と現在の設定を再確認してから操作する。
-
-## フォント
-
-このプロファイルは JetBrainsMono Nerd Font Mono を使用する。フォントの導入は別作業で、上記の操作から `font.sh` は実行しない。

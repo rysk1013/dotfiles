@@ -109,12 +109,33 @@ for suffix in '' ' - Insiders'; do
 done
 echo 'PASS: independent editor detection'
 
+profile='iTerm2/DynamicProfiles/dotfiles.json'
+target="Library/Application Support/$profile"
+fixture "$support/$profile"
+expect_files "$normal"
+mkdir "$dest/Applications/iTerm.app"
+expect_files "$normal" "$target"
+cm apply
+cmp "$source_dir/$support/$profile" "$dest/$target"
+local_profile="${dest}/${target%/*}/local.json"
+echo '{}' > "$local_profile"
+cm apply
+cm verify
+grep -qx '{}' "$local_profile"
+rmdir "$dest/Applications/iTerm.app"
+expect_files "$normal"
+cm apply
+cmp "$source_dir/$support/$profile" "$dest/$target"
+mkdir "$dest/Applications/iTerm2.app"
+expect_files "$normal" "$target"
+echo 'PASS: iTerm2 detection and profile retention'
+
 fixture dot_config/starship.toml.tmpl
 fixture .chezmoitemplates/starship/common.toml
 fixture dot_config/wezterm/wezterm.lua
 for tool in starship wezterm; do ln -s /usr/bin/true "bin/$tool"; done
 common=(.config/starship.toml .config/wezterm/wezterm.lua)
-expect_files "$normal" "${common[@]}"
+expect_files "$normal" "$target" "${common[@]}"
 cm cat "$dest/.config/starship.toml" | grep '^right_format =' >/dev/null
 initialize windows
 expect_files "${common[@]}"
