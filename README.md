@@ -30,6 +30,7 @@ chezmoi verify
 
 - [配置先とアプリの検出条件](docs/targets.md)
 - [日常の編集、アプリによる変更の取り込み、Git での共有](docs/editing.md)
+- [配置ルールの自動テストとアプリの動作確認](docs/verification.md)
 - [旧構成からの移行と Git での比較](docs/migration.md)
 - [設定とシンボリックリンクの復旧](docs/recovery.md)
 - [iTerm2 のプロファイルの取り込みと復旧](optional/mac/iterm2/README.md)
