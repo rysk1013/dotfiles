@@ -1,4 +1,5 @@
 """Use only an isolated temporary home and repository."""
+import json
 import os
 import shutil
 import subprocess
@@ -6,7 +7,117 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from migration import MAC, Migration
+from migration import MAC, Migration, windows_link_path, windows_targets
+
+
+class WindowsRecoveryTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name).resolve()
+        self.repo = self.home / "workspace/dotfiles"
+        self.repo.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
+        subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                        "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/no-hooks",
+                        "commit", "--allow-empty", "-qm", "fixture"], cwd=self.repo, check=True)
+        self.mapping = self.home / "migration-targets.json"
+
+    def job(self, **mapping):
+        self.mapping.write_text(json.dumps(mapping), encoding="utf-8-sig")
+        return Migration(self.home, self.repo, windows_targets(self.mapping), windows=True)
+
+    def test_subset_and_saved_mapping(self):
+        name = "Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+        profile = self.home / name
+        profile.parent.mkdir(parents=True)
+        profile.write_text("local")
+        job = self.job(powershell=name.replace("/", "\\"))
+        with self.assertRaisesRegex(ValueError, "Missing target"):
+            job.backup("wezterm")
+        self.assertFalse(job.root.exists())
+        folder = job.backup("all")
+        profile.write_text("updated")
+        expanded = self.job(powershell=name, nvim="AppData/Local/nvim", yazi="AppData/Roaming/yazi/config")
+        with self.assertRaisesRegex(ValueError, "Target list changed"):
+            expanded.restore(folder.name, "all", False, [])
+        saved = Migration(self.home, self.repo, windows_targets(folder / "targets.json"), windows=True)
+        saved.restore(folder.name, "all", True, [])
+        self.assertEqual(profile.read_text(), "updated")
+        saved.restore(folder.name, "powershell", False, [])
+        self.assertEqual(profile.read_text(), "local")
+
+    def test_reject_invalid_maps(self):
+        for mapping in ({}, {"autohotkey": "script.ahk"}, {"unknown": "unknown"},
+                        {"nvim": None}, {"wezterm": "C:\\wezterm"}, {"nvim": "../nvim"},
+                        {"starship": "x/not-starship.toml"}, {"yazi": "unrelated/config"},
+                        {"nvim": "workspace/dotfiles/nvim"}, {"nvim": "nvim", "yazi": "nvim/yazi"}):
+            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+                self.job(**mapping)
+        self.mapping.write_text('{"nvim":"nvim","nvim":"other/nvim"}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            windows_targets(self.mapping)
+
+    def test_link_path_prefix(self):
+        self.assertEqual(windows_link_path(r"\\?\C:\repo\windows\wezterm"), r"C:\repo\windows\wezterm")
+        self.assertEqual(windows_link_path(r"..\wezterm"), r"..\wezterm")
+        with self.assertRaises(ValueError):
+            windows_link_path(r"\\?\UNC\host\share\wezterm")
+
+    def test_single_target_snapshot_and_wrong_type(self):
+        job = self.job(starship=".config/starship.toml", wezterm=".config/wezterm")
+        folder = job.backup("starship")
+        self.assertEqual(list(windows_targets(folder / "targets.json")), ["starship"])
+        wrong = self.home / ".config/wezterm"
+        wrong.parent.mkdir()
+        wrong.write_text("not a directory")
+        with self.assertRaisesRegex(ValueError, "Unexpected Windows target type"):
+            job.backup("wezterm")
+        wrong.unlink()
+        wrong.symlink_to(self.repo, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "Unexpected link destination"):
+            job.backup("wezterm")
+
+    def test_file_and_directory_links(self):
+        job = self.job(starship=".config/starship.toml", wezterm=".config/wezterm")
+        root = self.home / ".config"
+        root.mkdir()
+        starship = self.repo / "windows/starship/starship.toml"
+        starship.parent.mkdir(parents=True)
+        starship.write_text("original")
+        wezterm = self.repo / "windows/wezterm"
+        wezterm.mkdir()
+        (wezterm / "wezterm.lua").write_text("original")
+        for source in (starship, wezterm):
+            (root / source.name).symlink_to(source, target_is_directory=source.is_dir())
+        folder = job.backup("all")
+        (root / starship.name).unlink()
+        (root / wezterm.name).unlink()
+        (root / wezterm.name).mkdir()
+        added = root / "wezterm/platform.lua"
+        added.write_text("new")
+        with self.assertRaises(ValueError):
+            job.restore(folder.name, "all", True, [])
+        job.restore(folder.name, "all", False, [".config/wezterm/platform.lua"])
+        job.load(folder.name, "all", True)
+        self.assertTrue((root / starship.name).samefile(starship))
+        self.assertTrue((root / wezterm.name).samefile(wezterm))
+
+    def test_local_directories_and_unapproved_link(self):
+        job = self.job(nvim="Local/nvim", yazi="Roaming/yazi/config")
+        for name in job.select("all"):
+            (self.home / name).mkdir(parents=True)
+        config = self.home / "Local/nvim/init.lua"
+        config.write_text("saved")
+        folder = job.backup("all")
+        config.write_text("changed")
+        job.restore(folder.name, "nvim", False, [])
+        self.assertEqual(config.read_text(), "saved")
+        link = self.home / "Roaming/yazi/config"
+        link.rmdir()
+        link.symlink_to(self.repo, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "No approved"):
+            job.backup("yazi")
 
 
 class RecoveryTest(unittest.TestCase):

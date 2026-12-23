@@ -120,7 +120,7 @@
 {{ end }}
 {{ end }}
 
-# Windows: keep PowerShell and AutoHotkey excluded until their paths are verified.
+# Windows: PowerShell, Neovim and Yazi await migration. AutoHotkey stays Git-only.
 
 # Optional
 {{ if and .isMac (get . "useBash") $hasBash }}

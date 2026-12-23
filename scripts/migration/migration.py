@@ -9,7 +9,7 @@ import stat
 import subprocess
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 SUPPORT = "Library/Application Support/"
 # Home-relative path -> allowed legacy link destination relative to the repository.
@@ -34,7 +34,9 @@ WINDOWS = {
     "starship": "windows/starship/starship.toml",
     "wezterm": "windows/wezterm",
     "powershell": "windows/powerShell/Microsoft.PowerShell_profile.ps1",
-    "autohotkey": "windows/auto-hot-key/script.ahk",
+    # The broken links inside the checkout are not legacy configuration targets.
+    "nvim": None,
+    "yazi": None,
 }
 
 
@@ -104,9 +106,28 @@ def copy(source, target):
         shutil.copy2(source, target, follow_symlinks=False)
 
 
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def read_json(path):
     require(stat.S_ISREG(plain(path).st_mode), path)
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+
+
+def windows_link_path(raw):
+    # os.readlink may return the Windows substitution path. Keep the raw link
+    # for restoration, and strip only the extended prefix of local drive paths.
+    if raw.startswith("\\\\?\\"):
+        raw = raw[4:]
+        path = PureWindowsPath(raw)
+        require(path.is_absolute() and len(path.drive) == 2 and ".." not in path.parts,
+                "Unsupported extended link path")
+    return raw
 
 
 def private_folder(path):
@@ -124,8 +145,9 @@ def stamp():
 
 
 class Migration:
-    def __init__(self, home, repo, targets):
+    def __init__(self, home, repo, targets, *, windows=os.name == "nt"):
         self.home, self.repo, self.targets = home, repo, targets
+        self.windows = windows
         self.root = child(home, ".dotfiles-backups/chezmoi-migration")
         self.identity = dict(version=1, host=platform.node(), os=sys.platform,
                              home=str(home), repo=str(repo))
@@ -139,29 +161,39 @@ class Migration:
                 paths.append(path)
 
     def select(self, app):
+        require(app == "all" or app in self.targets, f"Missing target definition: {app}")
         groups = self.targets.values() if app == "all" else [self.targets[app]]
         return {key: value for group in groups for key, value in group.items()}
 
     def link_target(self, path, raw, legacy):
+        require(legacy, f"No approved legacy link for {path}")
         expected = child(self.repo, legacy)
+        if self.windows:
+            raw = windows_link_path(raw)
         require(Path(os.path.abspath(path.parent / raw)) == expected,
                 f"Unexpected link destination: {path}")
         return expected
 
     def backup(self, app):
+        selected = self.select(app)
         commit = subprocess.check_output(
             ["git", "-C", str(self.repo), "rev-parse", "HEAD"], text=True).strip()
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         plain(self.root)
         folder = self.root / f"{stamp()}-{app}"
         private_folder(folder)
+        if self.windows:
+            mapping = {key: next(iter(group)) for key, group in self.targets.items()
+                       if app == "all" or key == app}
+            (folder / "targets.json").write_text(
+                json.dumps(mapping, indent=2, ensure_ascii=False), encoding="utf-8")
         (folder / "logs").mkdir()
         entries = {}
         data = dict(self.identity, createdAt=datetime.now(timezone.utc).isoformat(),
                     gitCommit=commit, app=app, entries=entries, complete=False)
         pending = folder / "incomplete.json"
         pending.write_text(json.dumps(data), encoding="utf-8")
-        for name, legacy in self.select(app).items():
+        for name, legacy in selected.items():
             path = child(self.home, name)
             entry = entries[name] = {"type": "absent"}
             if not exists(path):
@@ -170,6 +202,11 @@ class Migration:
             if path.is_symlink():
                 entry.update(type="symlink", link=os.readlink(path))
                 source = self.link_target(path, entry["link"], legacy)
+            if self.windows:
+                is_file = legacy in (WINDOWS["starship"], WINDOWS["powershell"])
+                mode = plain(source).st_mode
+                require(stat.S_ISREG(mode) if is_file else stat.S_ISDIR(mode),
+                        f"Unexpected Windows target type: {path}")
             records = inventory(source)
             if source == path:
                 entry["type"] = records["."]["type"]
@@ -178,7 +215,7 @@ class Migration:
             dest = folder / entry["backup"]
             copy(source, dest)
             require(inventory(dest) == records, f"Copy mismatch: {name}")
-        self.check(folder, entries, self.select(app), live=True)
+        self.check(folder, entries, selected, live=True)
         data["complete"] = True
         pending.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         (folder / "logs/backup.log").write_text(f"{stamp()} verified {app}\n")
@@ -241,7 +278,7 @@ class Migration:
                 continue
             records = entries[name]["records"]
             for rel, record in records.items():
-                if rel == "." or record["type"] != "file" or f"{legacy}/{rel}" in tracked:
+                if rel == "." or record["type"] != "file" or (legacy and f"{legacy}/{rel}" in tracked):
                     continue
                 local = child(path, rel)
                 require(inventory(local)["."] == record, f"Local file changed: {local}")
@@ -346,11 +383,21 @@ class Migration:
 def windows_targets(filename):
     require(filename, "Pass --targets with verified home-relative Windows paths")
     mapping = read_json(Path(filename))
-    require(set(mapping) == set(WINDOWS), "Expected: " + ", ".join(WINDOWS))
+    require(isinstance(mapping, dict) and mapping, "Expected a non-empty Windows target map")
+    require(mapping.keys() <= WINDOWS.keys(), "Allowed targets: " + ", ".join(WINDOWS))
     result = {}
-    for app, legacy in WINDOWS.items():
-        rel = Path(mapping[app])
-        require(rel.name.lower() == Path(legacy).name.lower(), f"Check filename: {app}")
+    for app, value in mapping.items():
+        require(isinstance(value, str), f"Expected a path for {app}")
+        rel = PureWindowsPath(value)
+        require(rel.parts and not rel.anchor and ".." not in rel.parts and
+                not any(c in value for c in ':*?"<>|\0') and
+                not any(part.endswith((" ", ".")) for part in rel.parts),
+                f"Unsafe home-relative path: {app}")
+        legacy = WINDOWS[app]
+        expected = PureWindowsPath(legacy).name if legacy else app
+        require(rel.name.lower() == expected.lower() or
+                (app == "yazi" and rel.parent.name.lower() == "yazi" and rel.name.lower() == "config"),
+                f"Check configuration path: {app}")
         result[app] = {rel.as_posix(): legacy}
     return result
 

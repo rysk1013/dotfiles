@@ -52,4 +52,4 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 - [Homebrew](../packages/mac/Brewfile) と VS Code の拡張機能は必要なときだけ手動で導入する。
 - ローカルの `multipass.zsh`、`pnpm.zsh`、セッション、ログ、キャッシュ、秘密鍵、認証情報は取り込まない。
 
-Windows は実機確認待ち。Starship と WezTerm には既に Windows 用の分岐がある。配置先を確認するまでは Windows で一括適用しない。PowerShell と AutoHotkey は配置対象外。
+Windows は初回調査済み。Starship と WezTerm は旧リンクの切り替え前に一括適用しない。PowerShell・Neovim・Yazi の Windows 配置は準備中。AutoHotkey と StrokesPlus は Git 管理のみ。

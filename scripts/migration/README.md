@@ -39,7 +39,7 @@ WezTerm は移行時に追加したファイルを確認し、復旧時の dry-r
 
 ### 配置先の確認
 
-普段使う WezTerm の PowerShell で、リポジトリ直下から次を実行する。単独でコピーした場合はスクリプトのパスを読み替える。
+普段使う WezTerm の PowerShell 7.2 以上で、リポジトリ直下から次を実行する。旧リンクの照合にはスクリプトの配置場所を使う。
 
 ```powershell
 ./scripts/migration/windows/inspect.ps1
@@ -48,22 +48,38 @@ WezTerm は移行時に追加したファイルを確認し、復旧時の dry-r
 設定ファイルを変更せず、検出したコマンドと設定パスの候補、種類、リンク先を JSON で画面に表示する。共有時はユーザー名などを伏せてよい。設定内容やプロファイル本文の共有は不要。
 
 - PowerShell は普段使うホストの `$PROFILE` を確認する。Starship は `STARSHIP_CONFIG` とプロファイルの初期化処理を照合する。
-- WezTerm は `WEZTERM_CONFIG_FILE` と起動オプションを確認する。リンク先がディレクトリの場合はその中の設定と管理外ファイルも別途確認する。
-- AutoHotkey は既存のショートカットなどから起動するスクリプトを確認し、必要なら `-AutoHotkeyScript '実際の絶対パス'` を指定して再実行する。自動起動は登録しない。
+- WezTerm は `WEZTERM_CONFIG_FILE` と起動オプションを確認する。ディレクトリリンクの場合、リポジトリの `windows/wezterm` へ直接向くシンボリックリンクだけモジュールを調べる。管理外ファイルは別途確認する。
+- Neovim は普段の環境で `:echo stdpath('config')`、Yazi は `YAZI_CONFIG_HOME` や実際の設定読み込み先と照合する。リポジトリ内の旧リンク `windows/nvim` と `windows/yazi` は保存対象に指定しない。削除前にリンク種別、参照先、利用状況を確認する。
+- AutoHotkey と StrokesPlus は Git 管理のみ。配置・バックアップの対象に含めない。
 - PATH 外のアプリや Scoop の別の導入先は手動で照合する。候補が複数ある場合や読み込み先が不明な場合は配置を保留する。
 
 ### バックアップ
 
 確認結果の JSON はそのまま `--targets` には使えない。
 
-実機で確認した4件のホーム相対パスを、端末固有の JSON オブジェクトに記入する。キーは starship（starship.toml）、wezterm（wezterm ディレクトリ）、powershell（Microsoft.PowerShell_profile.ps1）、autohotkey（script.ahk）。絶対パスや親ディレクトリへの参照は指定できない。実際の構成が異なる場合は対象定義を先に見直す。
+実機で確認した対象だけを `$HOME/migration-targets.json` にホーム相対パスで記入する。例えば次の3件が確認できた場合は以下のようにする。
+
+```json
+{
+  "starship": ".config/starship.toml",
+  "wezterm": ".config/wezterm",
+  "powershell": "Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+}
+```
+
+単独の定義でもよい。`--app all` は記載した対象だけを保存する。空の一覧、未知のキー、未定義の対象の指定、重複、絶対パス、親ディレクトリ参照は拒否する。未確認のアプリに仮パスを割り当てない。
+
+実機で確認後に `nvim`（末尾が nvim）と `yazi`（末尾が yazi または yazi/config）を追加できる。どちらも通常ディレクトリまたは未配置のみ対応する。これらの既存ファイルは `--applied` で全て管理外として保護する。設定の上書きや未配置ディレクトリの一括撤去は個別に確認する。
 
 ```powershell
 $targets = Join-Path $HOME 'migration-targets.json'
 ./scripts/migration/windows/backup.ps1 --targets $targets --app all
 $generation = '保存時に表示された世代名'
-./scripts/migration/windows/verify.ps1 --targets $targets --app all --generation $generation --live
-./scripts/migration/windows/restore.ps1 --targets $targets --app all --generation $generation --dry-run
+$saved = Join-Path $HOME ".dotfiles-backups/chezmoi-migration/$generation/targets.json"
+./scripts/migration/windows/verify.ps1 --targets $saved --app all --generation $generation --live
+./scripts/migration/windows/restore.ps1 --targets $saved --app all --generation $generation --dry-run
 ```
 
-Windows ではリンク作成権限と保存先のアクセス権を実機で確認する。テストは Mac で `python3 -B scripts/migration/test_migration.py -b` を実行する。
+各世代に保存時の定義を `targets.json` として残す。一覧を変更した後も旧世代の検証・復旧にはその世代の定義を使う。単独保存では各操作の `--app` に同じアプリ名を指定する。WezTerm の復旧で移行時に追加した platform.lua を退避する場合は、対象を確認し、予行演習と本実行の両方で `--created .config/wezterm/platform.lua` を指定する。
+
+Windows では実データの切り替え前に `python -B scripts/migration/test_migration.py WindowsRecoveryTest -b` で一時環境のリンク作成・復旧を検証する。保存先のアクセス権も実機で確認する。Mac の全テストは `python3 -B scripts/migration/test_migration.py -b` で実行する。
