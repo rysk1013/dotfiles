@@ -135,11 +135,34 @@ fixture .chezmoitemplates/starship/common.toml
 fixture dot_config/wezterm/wezterm.lua
 for tool in starship wezterm; do ln -s /usr/bin/true "bin/$tool"; done
 common=(.config/starship.toml .config/wezterm/wezterm.lua)
+profile=Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+fixture "$profile"
+ln -s /usr/bin/true bin/pwsh.exe
 expect_files "$normal" "$target" "${common[@]}"
 cm cat "$dest/.config/starship.toml" | grep '^right_format =' >/dev/null
+unlink bin/pwsh.exe
 initialize windows
 expect_files "${common[@]}"
 cm cat "$dest/.config/starship.toml" | grep -F "\$fill" >/dev/null
+ln -s /usr/bin/true bin/pwsh.exe
+local_ps="$dest/Documents/PowerShell/local.ps1"
+mkdir -p "$(dirname "$local_ps")"
+echo '# local settings' > "$local_ps"
+echo '# backup' > "$dest/$profile.bak"
+touch "$source_dir/Documents/PowerShell/local.ps1" "$source_dir/$profile.bak"
+expect_files "${common[@]}" "$profile"
+cm apply "$dest/$profile"
+cm verify "$dest/$profile"
+cmp "$source_dir/$profile" "$dest/$profile"
+cm apply
+grep -qx '# local settings' "$local_ps"
+grep -qx '# backup' "$dest/$profile.bak"
+unlink bin/pwsh.exe
+cm apply
+expect_files "${common[@]}"
+cmp "$source_dir/$profile" "$dest/$profile"
+echo 'PASS: PowerShell 7 detection, local settings and backup retention'
+ln -s /usr/bin/true bin/pwsh.exe
 initialize linux
 expect_files
 echo 'PASS: macOS, simulated Windows and unsupported OS'

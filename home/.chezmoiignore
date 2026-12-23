@@ -3,6 +3,7 @@
 
 # Application detection
 {{ $hasStarship := lookPath "starship" }}
+{{ $hasPwsh := lookPath "pwsh.exe" }}
 {{ $hasWezTerm := lookPath "wezterm" }}
 {{ $hasZsh := lookPath "zsh" }}
 {{ $hasSheldon := lookPath "sheldon" }}
@@ -120,7 +121,12 @@
 {{ end }}
 {{ end }}
 
-# Windows: PowerShell, Neovim and Yazi await migration. AutoHotkey stays Git-only.
+# Windows
+{{ if and .isWindows $hasPwsh }}
+!Documents/
+!Documents/PowerShell/
+!Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+{{ end }}
 
 # Optional
 {{ if and .isMac (get . "useBash") $hasBash }}

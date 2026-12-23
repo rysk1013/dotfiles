@@ -1,6 +1,6 @@
 # dotfiles
 
-Mac の設定は [home/](home/) を管理元として chezmoi で配置する。Windows は実機で配置先を確認するまで移行を保留している。
+Mac と Windows の設定は [home/](home/) を管理元として chezmoi で配置する。Windows は移行中。既存の PowerShell プロファイルがある場合は、[端末固有設定の分離](docs/targets.md#windows)を済ませるまで一括適用しない。
 
 ## Mac の初回セットアップ
 

@@ -1,4 +1,4 @@
-# Mac の配置先一覧
+# Mac と Windows の配置先一覧
 
 [home/](../home/) のファイルから、各アプリが読む実ファイルを生成する。表の管理元は `home/` からの相対パス。`--app` 列は [保存・復旧](recovery.md) で使う名前。
 
@@ -52,4 +52,14 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 - [Homebrew](../packages/mac/Brewfile) と VS Code の拡張機能は必要なときだけ手動で導入する。
 - ローカルの `multipass.zsh`、`pnpm.zsh`、セッション、ログ、キャッシュ、秘密鍵、認証情報は取り込まない。
 
-Windows は初回調査済み。Starship と WezTerm は旧リンクの切り替え前に一括適用しない。PowerShell・Neovim・Yazi の Windows 配置は準備中。AutoHotkey と StrokesPlus は Git 管理のみ。
+## Windows
+
+Starship と WezTerm は `~/.config` 配下に配置する。旧リンクが残っている場合は、リンク先と管理外ファイルを確認してから個別に切り替える。Neovim と Yazi は Windows への配置を準備中。AutoHotkey と StrokesPlus は Git 管理のみ。
+
+Windows で `pwsh.exe` を検出すると、[PowerShell 7 の共通プロファイル](../home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) が配置対象になる。Windows PowerShell 5.1 や別ホスト用のプロファイルには適用しない。
+
+1. 普段の PowerShell 7 で `$PROFILE` が `$HOME/Documents/PowerShell/Microsoft.PowerShell_profile.ps1` と一致することを確認する。Documents が移動している場合は適用を止める。
+2. 既存の通常ファイルは隣に `.bak` を付けてコピーし、ハッシュの一致を確認する。既存のバックアップは上書きしない。
+3. 端末固有の関数や設定だけを同じディレクトリの `local.ps1` に分離する。既存の local.ps1 は上書きしない。共通プロファイルの最後でこのファイルを実行するため、信頼できる内容に限る。`local.ps1` と `.bak` はどちらも Git・chezmoi の管理外。
+4. `chezmoi --no-pager apply -nv "$PROFILE"` で差分を確認し、固有設定の保存を確認してから `chezmoi --no-pager apply "$PROFILE"` で対象だけを適用する。差分にはローカル設定が含まれることがあるため、出力は共有しない。
+5. `chezmoi --no-pager verify "$PROFILE"` と新しい端末での起動を確認する。元に戻す場合は現在のファイルを別名で退避してから、保存した `.bak` を元のパスにコピーする。
