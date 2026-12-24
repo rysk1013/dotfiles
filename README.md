@@ -26,6 +26,70 @@ chezmoi apply
 chezmoi verify
 ```
 
+## Windows の初回セットアップ
+
+### 1. PowerShell 7 で準備する
+
+Git と Scoop を用意し、普段使う PowerShell 7（`pwsh.exe`）で実行する。chezmoi が導入済みならこの操作は省略する。
+
+```powershell
+scoop install chezmoi
+```
+
+既に clone 済みなら、そのリポジトリの直下に移動して次の節へ進む。新規の場合は次の例で `$HOME/Workspace/dotfiles` に取得する。移行ブランチのマージ前に試す場合は、clone 後に `git switch migration/chezmoi` を実行する。
+
+```powershell
+$repo = Join-Path $HOME 'Workspace/dotfiles'
+git clone https://github.com/rysk1013/dotfiles.git "$repo"
+Set-Location -LiteralPath $repo
+```
+
+### 2. 管理元と配置先を確認する
+
+リポジトリ直下に `.chezmoiroot` と `home/` があることを確認する。未初期化の場合だけ次を実行する。既に別の管理元を使っている場合は、既存の設定を上書きせずに作業を止める。
+
+```powershell
+chezmoi init --source "$PWD"
+```
+
+初期化済みの端末もここから確認する。
+
+```powershell
+chezmoi source-path
+chezmoi managed --include=files
+$PROFILE
+```
+
+管理元がこのリポジトリの `home` であることを確認する。Windows では PATH で検出したアプリだけが対象になる。次のパスはすべて `$HOME` からの相対パス。
+
+| アプリ | 配置先 |
+|---|---|
+| Starship | `.config/starship.toml` |
+| WezTerm | `.config/wezterm/` |
+| PowerShell 7 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` |
+| Neovim | `AppData/Local/nvim/` |
+| Yazi | `AppData/Roaming/yazi/config/` |
+
+**既存の設定がある場合は、一括適用の前に確認する。** `$PROFILE` やアプリの読み込み先が表と異なる場合、旧リンクが残っている場合は、[配置先と切り替え手順](docs/targets.md#windows)を確認する。既存の PowerShell プロファイルを初めて移行するときは、元のファイルを `.bak` に保存し、端末固有の設定を同じフォルダの `local.ps1` に分離する。既存の `.bak` と `local.ps1` は上書きしない。
+
+### 3. 差分を確認して適用する
+
+次の予行演習で作成・変更・削除の予定を確認する。差分に個人設定が含まれる場合があるため、出力の共有は避ける。
+
+```powershell
+chezmoi --no-pager apply -nv
+```
+
+すべての変更を確認できたら適用する。アプリごとに進める場合は、予行演習・適用・検証の各コマンドに同じ対象パスを指定する。
+
+```powershell
+chezmoi apply
+chezmoi verify
+chezmoi status
+```
+
+`verify` が終了コード 0 で、`status` に差分がないことを確認する。新しい PowerShell 7 を開き、起動エラーがないことと[各アプリの動作](docs/verification.md)を確認する。
+
 ## 運用ガイド
 
 - [配置先とアプリの検出条件](docs/targets.md)
