@@ -8,7 +8,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 /bin/bash tests/chezmoi.sh
 ```
 
-[テスト](../tests/chezmoi.sh) は一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。6つの PASS が表示され、終了コードが 0 なら成功。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
+[テスト](../tests/chezmoi.sh) は一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。7つの PASS が表示され、終了コードが 0 なら成功。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
 
 | 対象 | 自動で確認すること |
 |---|---|
@@ -17,6 +17,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 | iTerm2 | 未導入時の除外、アプリ検出、JSON の一致、管理外プロファイルとアプリ削除後の設定保持 |
 | VS Code | 通常版と Insiders のアプリを個別に検出し、対応する設定だけを選択 |
 | PowerShell 7 | Windows で pwsh.exe がある場合だけ配置し、local.ps1、.bak、アンインストール後の設定を保持 |
+| Windows の Neovim | 検出時の配置先、共通管理元との全ファイル比較、管理外の Lua と nvim-data の保持、アプリ削除後の設定保持 |
 | OS 分岐 | Mac と Windows の共通対象、Mac 専用設定の除外、Starship の表示位置、未対応 OS での除外 |
 
 Windows は Mac 上でテンプレートの OS 判定を模擬する。実際の配置先、権限、リンク、アプリの読み込みは Windows で別途確認する。
@@ -30,7 +31,8 @@ Windows は Mac 上でテンプレートの OS 判定を模擬する。実際の
 | 対象 | 確認する操作と期待結果 |
 |---|---|
 | Bash・Vim | 有効時に `chezmoi source-path ~/.bashrc` または `chezmoi source-path ~/.vimrc` が該当する管理元を指し、起動時に設定が読み込まれる |
-| Neovim・LazyVim | 通常起動と `NVIM_APPNAME=lazy-vim nvim` で設定を区別する。プラグイン更新時は該当する lazy-lock.json だけを[取り込み](editing.md)、他方やローカルファイルに変更がないことを確認する |
+| Mac の Neovim・LazyVim | 通常起動と `NVIM_APPNAME=lazy-vim nvim` で設定を区別する。プラグイン更新時は該当する lazy-lock.json だけを[取り込み](editing.md)、他方やローカルファイルに変更がないことを確認する |
+| Windows の Neovim | stdpath("config") と配置先の一致、行番号、jj、テーマ、プラグインの起動エラー、lazy-lock.json の差分を確認する |
 | Starship・WezTerm | Tokyo Night の配色、Mac の右側表示と Windows の余白、タブとペインの操作を確認する |
 | PowerShell 7 | 新しい WezTerm で起動エラーがなく、導入済みの gcc、vim → nvim、Starship と local.ps1 の関数を確認する |
 | iTerm2 | [dotfiles プロファイル](../optional/mac/iterm2/README.md) を選び、ウィンドウサイズ、フォント、履歴、配色と既存プロファイルの保持を確認する |

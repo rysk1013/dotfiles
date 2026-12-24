@@ -137,10 +137,14 @@ for tool in starship wezterm; do ln -s /usr/bin/true "bin/$tool"; done
 common=(.config/starship.toml .config/wezterm/wezterm.lua)
 profile=Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 fixture "$profile"
+win_nvim=AppData/Local/nvim
+mkdir -p "$source_dir/AppData/Local"
+cp -R "$root/home/$win_nvim" "$source_dir/AppData/Local/"
 ln -s /usr/bin/true bin/pwsh.exe
 expect_files "$normal" "$target" "${common[@]}"
 cm cat "$dest/.config/starship.toml" | grep '^right_format =' >/dev/null
 unlink bin/pwsh.exe
+unlink bin/nvim
 initialize windows
 expect_files "${common[@]}"
 cm cat "$dest/.config/starship.toml" | grep -F "\$fill" >/dev/null
@@ -163,6 +167,30 @@ expect_files "${common[@]}"
 cmp "$source_dir/$profile" "$dest/$profile"
 echo 'PASS: PowerShell 7 detection, local settings and backup retention'
 ln -s /usr/bin/true bin/pwsh.exe
+cp -R "$root/home/dot_config/nvim/." "$source_dir/dot_config/nvim/"
+mkdir -p "$dest/AppData/Local/nvim-data"
+echo keep > "$dest/AppData/Local/nvim-data/local"
+test ! -e "$dest/$win_nvim"
+ln -s /usr/bin/true bin/nvim
+cm managed --include=files | LC_ALL=C sort > actual
+{
+  printf '%s\n' "${common[@]}" "$profile"
+  (cd "$source_dir/dot_config/nvim" && find . -type f | sed "s|^\./|$win_nvim/|")
+} | LC_ALL=C sort > expected
+diff -u expected actual
+cm apply "$dest/$win_nvim"
+cm verify "$dest/$win_nvim"
+diff -r "$source_dir/dot_config/nvim" "$dest/$win_nvim"
+echo local > "$dest/$win_nvim/local.lua"
+cm apply "$dest/$win_nvim"
+grep -qx keep "$dest/AppData/Local/nvim-data/local"
+grep -qx local "$dest/$win_nvim/local.lua"
+unlink bin/nvim
+expect_files "${common[@]}" "$profile"
+cm apply
+cmp "$source_dir/dot_config/nvim/init.lua" "$dest/$win_nvim/init.lua"
+echo 'PASS: Windows Neovim paths, shared contents and local files'
+ln -s /usr/bin/true bin/nvim
 initialize linux
 expect_files
 echo 'PASS: macOS, simulated Windows and unsupported OS'

@@ -122,6 +122,12 @@
 {{ end }}
 
 # Windows
+{{ if and .isWindows $hasNvim }}
+!AppData/
+!AppData/Local/
+!AppData/Local/nvim/
+!AppData/Local/nvim/**
+{{ end }}
 {{ if and .isWindows $hasPwsh }}
 !Documents/
 !Documents/PowerShell/

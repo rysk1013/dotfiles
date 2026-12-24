@@ -54,7 +54,7 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 
 ## Windows
 
-Starship と WezTerm は `~/.config` 配下に配置する。旧リンクが残っている場合は、リンク先と管理外ファイルを確認してから個別に切り替える。Neovim と Yazi は Windows への配置を準備中。AutoHotkey と StrokesPlus は Git 管理のみ。
+Starship と WezTerm は `~/.config` 配下に配置する。旧リンクが残っている場合は、リンク先と管理外ファイルを確認してから個別に切り替える。Yazi は Windows への配置を準備中。AutoHotkey と StrokesPlus は Git 管理のみ。
 
 Windows で `pwsh.exe` を検出すると、[PowerShell 7 の共通プロファイル](../home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) が配置対象になる。Windows PowerShell 5.1 や別ホスト用のプロファイルには適用しない。
 
@@ -63,3 +63,12 @@ Windows で `pwsh.exe` を検出すると、[PowerShell 7 の共通プロファ�
 3. 端末固有の関数や設定だけを同じディレクトリの `local.ps1` に分離する。既存の local.ps1 は上書きしない。共通プロファイルの最後でこのファイルを実行するため、信頼できる内容に限る。`local.ps1` と `.bak` はどちらも Git・chezmoi の管理外。
 4. `chezmoi --no-pager apply -nv "$PROFILE"` で差分を確認し、固有設定の保存を確認してから `chezmoi --no-pager apply "$PROFILE"` で対象だけを適用する。差分にはローカル設定が含まれることがあるため、出力は共有しない。
 5. `chezmoi --no-pager verify "$PROFILE"` と新しい端末での起動を確認する。元に戻す場合は現在のファイルを別名で退避してから、保存した `.bak` を元のパスにコピーする。
+
+### Neovim
+
+`nvim` がある Windows では [Windows 用テンプレート](../home/AppData/Local/nvim/) から `~/AppData/Local/nvim/` に通常ファイルを配置する。[共通の管理元](../home/dot_config/nvim/) は Mac と同じ。LazyVim、`nvim-data`、Yazi はこの操作の対象外。
+
+1. `nvim -u NONE -i NONE --headless --cmd "lua print(vim.fn.stdpath('config'))" +qa` で実際の設定先を照合する。異なる場合や親に想定外のリンクがある場合は適用を止める。
+2. 旧構成では設定先からリポジトリ内の `windows/nvim` を経て、現在は存在しない `mac/nvim` へリンクしていた。2本とも想定どおりのディレクトリシンボリックリンクと確認できた場合のみ、切り替え時にリンク自体を外す。参照先の削除や再帰削除は行わない。
+3. PowerShell で `$target = Join-Path $HOME 'AppData/Local/nvim'` とし、`chezmoi --no-pager apply -nv "$target"` で対象を確認する。問題がなければ `chezmoi --no-pager apply "$target"` と `chezmoi --no-pager verify "$target"` を実行する。
+4. 通常起動では lazy.nvim がプラグインを取得・更新する場合がある。初回はネットワークとビルドツール（make、cargo など）の利用可否を確認する。起動後は [ロックファイルの差分](editing.md) も確認する。
