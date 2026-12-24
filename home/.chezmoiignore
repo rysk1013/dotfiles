@@ -122,6 +122,13 @@
 {{ end }}
 
 # Windows
+{{ if and .isWindows $hasYazi }}
+!AppData/
+!AppData/Roaming/
+!AppData/Roaming/yazi/
+!AppData/Roaming/yazi/config/
+!AppData/Roaming/yazi/config/**
+{{ end }}
 {{ if and .isWindows $hasNvim }}
 !AppData/
 !AppData/Local/

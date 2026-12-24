@@ -138,6 +138,9 @@ common=(.config/starship.toml .config/wezterm/wezterm.lua)
 profile=Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 fixture "$profile"
 win_nvim=AppData/Local/nvim
+win_yazi=AppData/Roaming/yazi/config
+mkdir -p "$source_dir/AppData/Roaming"
+cp -R "$root/home/AppData/Roaming/yazi" "$source_dir/AppData/Roaming/"
 mkdir -p "$source_dir/AppData/Local"
 cp -R "$root/home/$win_nvim" "$source_dir/AppData/Local/"
 ln -s /usr/bin/true bin/pwsh.exe
@@ -190,6 +193,41 @@ expect_files "${common[@]}" "$profile"
 cm apply
 cmp "$source_dir/dot_config/nvim/init.lua" "$dest/$win_nvim/init.lua"
 echo 'PASS: Windows Neovim paths, shared contents and local files'
+
+cp -R "$root/home/dot_config/yazi" "$source_dir/dot_config/"
+mkdir -p "$dest/AppData/Roaming/yazi/state"
+echo keep > "$dest/AppData/Roaming/yazi/state/local"
+test ! -e "$dest/$win_yazi"
+ln -s /usr/bin/true bin/yazi
+cm managed --include=files | LC_ALL=C sort > actual
+{
+  printf '%s\n' "${common[@]}" "$profile"
+  (cd "$source_dir/dot_config/yazi" && find . -type f | sed "s|^\./|$win_yazi/|")
+} | LC_ALL=C sort > expected
+diff -u expected actual
+cm apply "$dest/$win_yazi"
+cm verify "$dest/$win_yazi"
+cp -R "$source_dir/dot_config/yazi" expected-yazi
+sed 's/shell "[$]SHELL" --block/shell pwsh.exe --block/' \
+  "$source_dir/dot_config/yazi/keymap.toml" > expected-yazi/keymap.toml
+grep -Fq 'shell pwsh.exe --block' expected-yazi/keymap.toml
+diff -r expected-yazi "$dest/$win_yazi"
+echo local > "$dest/$win_yazi/local.toml"
+cm apply "$dest/$win_yazi"
+grep -qx local "$dest/$win_yazi/local.toml"
+grep -qx keep "$dest/AppData/Roaming/yazi/state/local"
+unlink bin/yazi
+expect_files "${common[@]}" "$profile"
+cm apply
+cmp "$source_dir/dot_config/yazi/yazi.toml" "$dest/$win_yazi/yazi.toml"
+echo 'PASS: Windows Yazi paths, keymap, flavor and local state'
+ln -s /usr/bin/true bin/yazi
+initialize darwin
+cm apply "$dest/.config/yazi"
+cm verify "$dest/.config/yazi"
+diff -r "$source_dir/dot_config/yazi" "$dest/.config/yazi"
+cm managed --include=files > managed-mac
+if grep -q '^AppData/' managed-mac; then exit 1; fi
 ln -s /usr/bin/true bin/nvim
 initialize linux
 expect_files

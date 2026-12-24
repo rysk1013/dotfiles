@@ -51,6 +51,8 @@ git diff -- home/dot_config/nvim/lazy-lock.json
 chezmoi verify "$lock"
 ```
 
+Yazi は両 OS とも `home/dot_config/yazi/` で編集する。追加・削除時には `home/AppData/Roaming/yazi/config/` の対応する `.tmpl` も更新する。Windows の `keymap.toml.tmpl` で `!` のシェルだけを変更する。Windows の出力を re-add せず、共通設定と Windows 固有の変換を分けて維持する。
+
 Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイルごとに選ぶ。引数なしの `re-add` やディレクトリ全体の `add` は避ける。VS Code Insiders と Starship はテンプレートを使用している。
 
 ## 端末フラグを変更する
