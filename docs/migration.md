@@ -63,4 +63,6 @@ git log --oneline pre-chezmoi..HEAD
 git diff --find-renames pre-chezmoi HEAD -- mac/wezterm home/dot_config/wezterm
 ```
 
-Windows の実機確認は保留中。両 OS の検証後に `main` へマージし、マージ結果に `post-chezmoi` を付ける。タグ作成後は `git diff --stat pre-chezmoi post-chezmoi` で比較できる。
+旧構成の `mac/` と `windows/` は移行前のタグで参照できる。移行ツール内の旧パスはリンク先の照合に使う。Windows の旧設定整理直前の状態は `git ls-tree -r c9a8727 -- windows/` で確認できる。
+
+両 OS の検証後に `main` へマージし、マージ結果に `post-chezmoi` を付ける。タグ作成後は `git diff --stat pre-chezmoi post-chezmoi` で比較できる。

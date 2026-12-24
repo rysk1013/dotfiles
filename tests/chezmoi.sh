@@ -221,14 +221,34 @@ expect_files "${common[@]}" "$profile"
 cm apply
 cmp "$source_dir/dot_config/yazi/yazi.toml" "$dest/$win_yazi/yazi.toml"
 echo 'PASS: Windows Yazi paths, keymap, flavor and local state'
+
 ln -s /usr/bin/true bin/yazi
+ln -s /usr/bin/true bin/nvim
+fixture dot_config/wezterm/keybinds.lua
+fixture dot_config/wezterm/platform.lua
+{
+  printf '%s\n' "${common[@]}" .config/wezterm/{keybinds,platform}.lua "$profile"
+  (cd "$source_dir/dot_config/nvim" && find . -type f | sed "s|^\./|$win_nvim/|")
+  (cd "$source_dir/dot_config/yazi" && find . -type f | sed "s|^\./|$win_yazi/|")
+} | LC_ALL=C sort > expected
+cm managed --include=files,symlinks | LC_ALL=C sort > actual
+diff -u expected actual
+cm apply
+cm verify
+cm apply -nv > pending
+test ! -s pending
+grep -qx '# local settings' "$local_ps"
+grep -qx '# backup' "$dest/$profile.bak"
+grep -qx local "$dest/$win_nvim/local.lua"
+grep -qx local "$dest/$win_yazi/local.toml"
+echo 'PASS: Windows full deployment and repeat dry run'
+
 initialize darwin
 cm apply "$dest/.config/yazi"
 cm verify "$dest/.config/yazi"
 diff -r "$source_dir/dot_config/yazi" "$dest/.config/yazi"
 cm managed --include=files > managed-mac
 if grep -q '^AppData/' managed-mac; then exit 1; fi
-ln -s /usr/bin/true bin/nvim
 initialize linux
 expect_files
 echo 'PASS: macOS, simulated Windows and unsupported OS'

@@ -49,12 +49,13 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 
 - [Karabiner-Elements](../optional/mac/karabiner-elements/) のルールは Git で内容と履歴だけを管理する。
 - [iTerm2](../optional/mac/iterm2/README.md) の既定プロファイルの選択とフォント導入は手動で行う。
-- [Homebrew](../packages/mac/Brewfile) と VS Code の拡張機能は必要なときだけ手動で導入する。
+- [Homebrew](../packages/mac/Brewfile)、[Scoop](../packages/windows/) のパッケージと VS Code の拡張機能は必要なときだけ手動で導入する。
+- [AutoHotkey](../optional/windows/auto-hot-key/script.ahk) の設定と [StrokesPlus](../optional/windows/strokesPlus/strokesPlus.spexport) のエクスポートは Git で内容を管理する。自動配置、起動登録、インポートは行わない。
 - ローカルの `multipass.zsh`、`pnpm.zsh`、セッション、ログ、キャッシュ、秘密鍵、認証情報は取り込まない。
 
 ## Windows
 
-Starship と WezTerm は `~/.config` 配下に配置する。旧リンクが残っている場合は、リンク先と管理外ファイルを確認してから個別に切り替える。AutoHotkey と StrokesPlus は Git 管理のみ。
+Starship と WezTerm は `~/.config` 配下に配置する。旧リンクが残っている場合は、リンク先と管理外ファイルを確認してから個別に切り替える。
 
 Windows で `pwsh.exe` を検出すると、[PowerShell 7 の共通プロファイル](../home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) が配置対象になる。Windows PowerShell 5.1 や別ホスト用のプロファイルには適用しない。
 

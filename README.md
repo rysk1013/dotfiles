@@ -1,6 +1,6 @@
 # dotfiles
 
-Mac と Windows の設定は [home/](home/) を管理元として chezmoi で配置する。Windows は移行中。既存の PowerShell プロファイルがある場合は、[端末固有設定の分離](docs/targets.md#windows)を済ませるまで一括適用しない。
+Mac と Windows の設定は [home/](home/) を管理元として chezmoi で配置する。Windows で既存の PowerShell プロファイルがある場合は、[端末固有設定の分離](docs/targets.md#windows)を済ませるまで一括適用しない。
 
 ## Mac の初回セットアップ
 
@@ -54,3 +54,14 @@ scripts/install-packages-mac.sh --install
 chezmoi 自体は手動導入のため除外する。`--no-upgrade` で一括更新を避けるが、導入に必要な依存関係は更新されることがある。不要なものは Homebrew Bundle の `HOMEBREW_BUNDLE_BREW_SKIP`、`HOMEBREW_BUNDLE_CASK_SKIP` などで指定する。
 
 アプリ導入後は `chezmoi managed` と `chezmoi diff` で新しい対象を確認してから設定を適用する。
+
+## Windows のパッケージ管理
+
+Scoop の管理対象は [packages.txt](packages/windows/packages.txt) で指定する。リポジトリ直下から PowerShell で一覧を更新する場合は次を実行する。
+
+```powershell
+./packages/windows/export.ps1
+git diff -- packages/windows/scoopfile.json
+```
+
+スクリプトは導入済みのアプリから一覧にあるものを選び、`scoopfile.json` を上書きする。パッケージの導入は手動で行う。
