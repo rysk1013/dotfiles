@@ -31,4 +31,4 @@ tree-sitter
 vcredist2022
 wezterm-nightly
 yazi
-zoxide                  0.10.0  main         2026-10-17 20:50:02
+zoxide
