@@ -5,7 +5,13 @@
 ZSHHOME="${HOME}/.zsh.d"
 
 if [[ -d "$ZSHHOME" && -r "$ZSHHOME" && -x "$ZSHHOME" ]]; then
+  # eval.zsh がコマンドを検出する前に PATH を設定する
+  if [[ -f "$ZSHHOME/path.zsh" && -r "$ZSHHOME/path.zsh" ]]; then
+    source "$ZSHHOME/path.zsh"
+  fi
+
   for conf in "$ZSHHOME"/*.zsh(N-.); do
+    [[ "$conf" == "$ZSHHOME/path.zsh" ]] && continue
     [[ -r "$conf" ]] && source "$conf"
   done
 fi
