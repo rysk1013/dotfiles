@@ -4,7 +4,7 @@ Mac と Windows の設定は [home/](home/) を管理元として chezmoi で配
 
 ## Mac の初回セットアップ
 
-既存の設定や旧 dotfiles へのリンクがある場合は、先に [既存端末の移行手順](docs/migration.md) に沿って対象を退避する。
+既存の設定がある場合は、[配置先一覧](docs/targets.md)と照合し、残したい変更をリポジトリ外に退避する。配置先や親にシンボリックリンクがあれば、参照先を確認するまで適用を止める。
 
 1. Git と Homebrew を用意し、`brew install chezmoi` で chezmoi を導入する。
 2. リポジトリを手動で clone する。既に clone 済みならその作業ツリーを使う。
@@ -70,7 +70,7 @@ $PROFILE
 | Neovim | `AppData/Local/nvim/` |
 | Yazi | `AppData/Roaming/yazi/config/` |
 
-**既存の設定がある場合は、一括適用の前に確認する。** `$PROFILE` やアプリの読み込み先が表と異なる場合、旧リンクが残っている場合は、[配置先と切り替え手順](docs/targets.md#windows)を確認する。既存の PowerShell プロファイルを初めて移行するときは、元のファイルを `.bak` に保存し、端末固有の設定を同じフォルダの `local.ps1` に分離する。既存の `.bak` と `local.ps1` は上書きしない。
+**既存の設定がある場合は、一括適用の前に確認する。** `$PROFILE` やアプリの読み込み先が表と異なる場合、配置先や親にリンクがある場合は、[配置先と切り替え手順](docs/targets.md#windows)を確認する。既存の PowerShell プロファイルを初めて移行するときは、元のファイルを `.bak` に保存し、端末固有の設定を同じフォルダの `local.ps1` に分離する。既存の `.bak` と `local.ps1` は上書きしない。
 
 ### 3. 差分を確認して適用する
 
@@ -95,7 +95,6 @@ chezmoi status
 - [配置先とアプリの検出条件](docs/targets.md)
 - [日常の編集、アプリによる変更の取り込み、Git での共有](docs/editing.md)
 - [配置ルールの自動テストとアプリの動作確認](docs/verification.md)
-- [旧構成からの移行と Git での比較](docs/migration.md)
 - [Mac・Windows の管理対象設定の復旧](docs/recovery.md)
 - [iTerm2 の Dynamic Profiles と切り戻し](optional/mac/iterm2/README.md)
 
