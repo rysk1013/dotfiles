@@ -3,66 +3,66 @@
     {
       "Name": "main",
       "Source": "https://github.com/ScoopInstaller/Main",
-      "Updated": "2026-11-01T17:24:29+09:00",
-      "Manifests": 1703
+      "Updated": "2026-12-23T21:28:37+09:00",
+      "Manifests": 1765
     },
     {
       "Name": "extras",
       "Source": "https://github.com/ScoopInstaller/Extras",
-      "Updated": "2026-11-01T17:24:00+09:00",
-      "Manifests": 2451
+      "Updated": "2026-12-23T21:28:40+09:00",
+      "Manifests": 2483
     },
     {
       "Name": "versions",
       "Source": "https://github.com/ScoopInstaller/Versions",
-      "Updated": "2026-11-01T15:24:25+09:00",
-      "Manifests": 630
+      "Updated": "2026-12-23T20:41:10+09:00",
+      "Manifests": 650
     },
     {
       "Name": "sysinternals",
       "Source": "https://github.com/ScoopInstaller/Sysinternals",
-      "Updated": "2026-10-19T02:01:27+09:00",
+      "Updated": "2026-12-17T13:32:57+09:00",
       "Manifests": 76
     },
     {
       "Name": "nerd-fonts",
       "Source": "https://github.com/matthewjberger/scoop-nerd-fonts",
-      "Updated": "2026-10-25T13:05:48+09:00",
+      "Updated": "2026-11-27T08:37:52+09:00",
       "Manifests": 367
     },
     {
       "Name": "nonportable",
       "Source": "https://github.com/ScoopInstaller/Nonportable",
-      "Updated": "2026-10-30T18:31:57+09:00",
-      "Manifests": 134
+      "Updated": "2026-12-23T04:29:03+09:00",
+      "Manifests": 135
     },
     {
       "Name": "mo-san",
       "Source": "https://github.com/mo-san/scoop-bucket",
-      "Updated": "2026-10-18T13:36:22+09:00",
+      "Updated": "2026-12-20T02:07:11+09:00",
       "Manifests": 133
     }
   ],
   "apps": [
     {
       "Name": "7zip",
-      "Version": "26.04",
+      "Version": "26.06",
       "Source": "main",
-      "Updated": "2026-10-16T16:21:29.1514286+09:00",
+      "Updated": "2026-11-08T15:41:34.6155998+09:00",
       "Info": ""
     },
     {
       "Name": "bottom",
-      "Version": "0.14.9",
+      "Version": "0.15.0",
       "Source": "main",
-      "Updated": "2026-10-23T21:52:09.3073592+09:00",
+      "Updated": "2026-11-08T15:41:35.8625174+09:00",
       "Info": ""
     },
     {
       "Name": "brave",
-      "Version": "1.97.57",
+      "Version": "1.101.68",
       "Source": "extras",
-      "Updated": "2026-10-16T16:24:58.448472+09:00",
+      "Updated": "2026-12-23T21:46:47.4208229+09:00",
       "Info": ""
     },
     {
@@ -81,23 +81,23 @@
     },
     {
       "Name": "fd",
-      "Version": "10.5.0",
+      "Version": "10.5.2",
       "Source": "main",
-      "Updated": "2026-10-17T20:49:59.164809+09:00",
+      "Updated": "2026-11-08T15:41:37.1958462+09:00",
       "Info": ""
     },
     {
       "Name": "ffmpeg",
-      "Version": "9.0.2",
+      "Version": "9.1",
       "Source": "main",
-      "Updated": "2026-10-17T20:49:49.0793777+09:00",
+      "Updated": "2026-12-20T16:21:46.2053863+09:00",
       "Info": ""
     },
     {
       "Name": "firefox",
-      "Version": "158.0.1",
+      "Version": "162.0.2",
       "Source": "extras",
-      "Updated": "2026-10-25T21:42:37.886139+09:00",
+      "Updated": "2026-12-23T21:46:56.0509172+09:00",
       "Info": ""
     },
     {
@@ -109,37 +109,37 @@
     },
     {
       "Name": "fzf",
-      "Version": "0.74.5",
+      "Version": "0.76.0",
       "Source": "main",
-      "Updated": "2026-10-17T20:50:01.5793876+09:00",
+      "Updated": "2026-12-20T16:21:58.0566621+09:00",
       "Info": ""
     },
     {
       "Name": "git",
-      "Version": "2.56.0.2",
+      "Version": "2.56.1.2",
       "Source": "main",
-      "Updated": "2026-10-16T16:22:01.0237908+09:00",
+      "Updated": "2026-12-20T16:22:37.672556+09:00",
       "Info": ""
     },
     {
       "Name": "go",
-      "Version": "1.27.2",
+      "Version": "1.27.5",
       "Source": "main",
-      "Updated": "2026-10-17T13:37:46.233634+09:00",
+      "Updated": "2026-12-20T16:24:59.6419999+09:00",
       "Info": ""
     },
     {
       "Name": "imagemagick",
-      "Version": "7.1.2-34",
+      "Version": "7.1.2-38",
       "Source": "main",
-      "Updated": "2026-10-17T20:50:13.2303861+09:00",
+      "Updated": "2026-12-20T16:25:15.4550756+09:00",
       "Info": ""
     },
     {
       "Name": "innounp",
-      "Version": "2.71.2",
+      "Version": "2.72.0",
       "Source": "main",
-      "Updated": "2026-10-17T20:50:04.3331671+09:00",
+      "Updated": "2026-12-20T16:25:16.903295+09:00",
       "Info": ""
     },
     {
@@ -158,23 +158,23 @@
     },
     {
       "Name": "leaf-markdown-viewer",
-      "Version": "1.29.2",
+      "Version": "1.29.4",
       "Source": "main",
-      "Updated": "2026-11-01T17:47:08.6163658+09:00",
+      "Updated": "2026-12-20T16:25:20.3503714+09:00",
       "Info": ""
     },
     {
       "Name": "libreoffice",
-      "Version": "26.8.2",
+      "Version": "26.8.4",
       "Source": "extras",
-      "Updated": "2026-10-31T14:02:12.7352788+09:00",
+      "Updated": "2026-12-23T21:50:36.470298+09:00",
       "Info": ""
     },
     {
       "Name": "localsend",
-      "Version": "1.18.2",
+      "Version": "1.19.1",
       "Source": "extras",
-      "Updated": "2026-10-17T19:24:39.2374599+09:00",
+      "Updated": "2026-12-20T16:25:23.4495106+09:00",
       "Info": ""
     },
     {
@@ -186,16 +186,16 @@
     },
     {
       "Name": "neovim",
-      "Version": "0.12.6",
+      "Version": "0.13.0",
       "Source": "main",
-      "Updated": "2026-10-16T18:00:31.5817472+09:00",
+      "Updated": "2026-12-20T16:25:38.0278781+09:00",
       "Info": ""
     },
     {
       "Name": "nodejs-lts",
-      "Version": "24.22.0",
+      "Version": "26.15.1",
       "Source": "main",
-      "Updated": "2026-10-17T13:36:34.415144+09:00",
+      "Updated": "2026-12-20T16:26:03.1440992+09:00",
       "Info": ""
     },
     {
@@ -207,58 +207,58 @@
     },
     {
       "Name": "powertoys",
-      "Version": "0.102.2933.0",
+      "Version": "0.103.3551.0",
       "Source": "extras",
-      "Updated": "2026-10-24T22:07:37.4467197+09:00",
+      "Updated": "2026-12-23T21:52:36.4768062+09:00",
       "Info": ""
     },
     {
       "Name": "pwsh",
-      "Version": "7.6.9",
+      "Version": "7.7.1",
       "Source": "main",
-      "Updated": "2026-10-31T00:54:07.3640164+09:00",
+      "Updated": "2026-12-23T22:04:07.9909848+09:00",
       "Info": ""
     },
     {
       "Name": "python",
-      "Version": "3.15.0",
+      "Version": "3.15.3",
       "Source": "main",
-      "Updated": "2026-10-17T13:36:22.1627474+09:00",
+      "Updated": "2026-12-20T16:26:59.332483+09:00",
       "Info": ""
     },
     {
       "Name": "resvg",
-      "Version": "0.47.0",
+      "Version": "0.51.0",
       "Source": "main",
-      "Updated": "2026-10-17T20:50:03.5359154+09:00",
+      "Updated": "2026-12-20T16:27:00.1966314+09:00",
       "Info": ""
     },
     {
       "Name": "ripgrep",
-      "Version": "15.2.0",
+      "Version": "16.0.0",
       "Source": "main",
-      "Updated": "2026-10-17T20:50:00.2331345+09:00",
+      "Updated": "2026-12-20T16:27:01.2891495+09:00",
       "Info": ""
     },
     {
       "Name": "starship",
-      "Version": "1.26.0",
+      "Version": "1.28.1",
       "Source": "main",
-      "Updated": "2026-10-16T16:41:50.8652534+09:00",
+      "Updated": "2026-12-20T16:27:02.212486+09:00",
       "Info": ""
     },
     {
       "Name": "tree-sitter",
-      "Version": "0.27.1",
+      "Version": "0.27.3",
       "Source": "main",
-      "Updated": "2026-10-16T18:05:36.6830123+09:00",
+      "Updated": "2026-12-20T16:27:34.8107778+09:00",
       "Info": ""
     },
     {
       "Name": "vcredist2022",
-      "Version": "14.51.36247.0",
+      "Version": "14.52.37029.0",
       "Source": "extras",
-      "Updated": "2026-10-16T17:51:34.1317573+09:00",
+      "Updated": "2026-11-14T21:16:48.7699502+09:00",
       "Info": ""
     },
     {
@@ -273,6 +273,13 @@
       "Version": "26.9.1",
       "Source": "main",
       "Updated": "2026-10-17T20:51:15.925263+09:00",
+      "Info": ""
+    },
+    {
+      "Name": "zoxide",
+      "Version": "0.11.0",
+      "Source": "main",
+      "Updated": "2026-12-20T16:29:26.7065186+09:00",
       "Info": ""
     }
   ]
