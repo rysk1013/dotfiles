@@ -1,56 +1,53 @@
-# Mac の設定を復旧する
+# Mac・Windows の設定を復旧する
 
-まず対象アプリの書き込みと chezmoi の適用を止める。現在の変更を残す必要があれば、復旧先とは別の場所に退避する。
+対象アプリの書き込みを止め、操作はリポジトリ直下で行う。現在のファイルに必要な変更があれば、先にリポジトリ外へ退避する。差分やバックアップには個人情報が含まれる場合があるため、共有しない。
 
-| 状況 | 戻すもの |
+| 戻したいもの | 使用するもの |
 |---|---|
-| 管理元の編集を取り消したい | Git で対象ファイルの変更を確認し、必要な部分を戻して [再適用](editing.md) する |
-| 旧リンクや端末固有の内容まで戻したい | 以下の手順で移行直前の保存世代を使う |
-| iTerm2 の既定の選択や旧 Default を戻したい | [個別プロファイルの復旧](../optional/mac/iterm2/README.md) を使う |
+| chezmoi が配置したファイル | 正常な管理元と対象限定の `chezmoi apply` |
+| 管理元の内容 | Git の履歴と対象限定の再適用 |
+| iTerm2 のプロファイル | [個別の復旧手順](../optional/mac/iterm2/README.md) |
 
-## 1. 退避内容を確認する
+ローカル固有設定は各端末の元の場所に残し、復旧対象から除外する。Mac の `multipass.zsh`・`pnpm.zsh`、Windows の `local.ps1`・`wsl-net.ps1` などは上書き・削除しない。
 
-`~/.dotfiles-backups/chezmoi-migration/` から対象の保存世代を選ぶ。`manifest.json` がない世代は未完了。保存時と同じ端末、ホーム、リポジトリの場所で実行する。全体保存から1アプリだけを選ぶこともできる。
+## Git と chezmoi で管理する設定
 
-以下は Starship の例。`generation` には保存時に出力されたディレクトリ名を指定する。
+例は両 OS で共通の WezTerm。アプリが検出され、対象が `chezmoi managed --include=files` にあることを確認する。配置先がリンクだったり、管理元が想定と違ったりする場合は中断し、[配置先](targets.md)を確認する。
 
-```sh
-app=starship
-generation='保存世代名'
-tools="$PWD/scripts/migration/mac"
-"$tools/verify.sh" --app "$app" --generation "$generation"
-"$tools/restore.sh" --app "$app" --generation "$generation" --dry-run
-```
+### 管理元の変更も戻す場合だけ
 
-通常の `verify.sh` は保存内容を検証する。`--live` は保存直後または復旧後に実環境と照合するときに使う。
-
-## 2. 競合と追加ファイルを確認する
-
-復旧予定の退避先、リンク先、復元対象を確認する。旧リンクの参照先が変更済みの場合や新しいファイルがある場合は、内容を比較して別途退避する。
-
-移行で新規作成したことを確認できる場合だけ、`restore.sh` の予行演習と本実行の両方に `--created` を付ける。パスはホームからの相対指定。
-
-| 対象 | 指定例 | 適用できる場合 |
-|---|---|---|
-| `wezterm` | `--created .config/wezterm/platform.lua` | 保存時になかった OS 別設定を移行で追加した |
-| `tmux` | `--created .config/tmux` | 保存時は未配置で、現在は空または `tmux.conf` のみ |
-| `vim` | `--created .vimrc` | 保存時は未配置で、移行時に作成した |
-
-## 3. 復旧して確認する
-
-予行演習で問題がなければ、同じ引数から `--dry-run` だけを外す。次は追加指定が不要な Starship の例。
+`git status --short` で対象に未保存の作業やステージ済み変更がないことを確認する。履歴から正常なコミットを選び、以下の `<commit>` をその ID に置き換える。配置先だけを戻す場合はこの節を飛ばす。
 
 ```sh
-"$tools/restore.sh" --app "$app" --generation "$generation" &&
-  "$tools/verify.sh" --app "$app" --generation "$generation" --live
+git log --oneline -- home/dot_config/wezterm/wezterm.lua
+git diff "<commit>" HEAD -- home/dot_config/wezterm/wezterm.lua
 ```
 
-置き換える現在の設定は保存世代内の `restore-日時/` に退避される。復旧後はアプリで動作を確認し、旧リンクを再び切り替えるまで対象への適用を止める。途中で失敗した場合は一括で巻き戻らないため、退避先と復旧済みのパスを確認する。
+戻す範囲を確認してから、作業ツリーの対象だけを復元する。
 
-## 全体を戻す場合
+```sh
+git restore --source="<commit>" --worktree -- home/dot_config/wezterm/wezterm.lua
+git diff -- home/dot_config/wezterm/wezterm.lua
+```
 
-1. 作業中の変更と現在の設定を保全し、`scripts/migration/` 一式を作業ツリー外にコピーする。
-2. `pre-chezmoi` を基準に同じリポジトリの元の場所へ旧構成を戻す。Git のタグだけではローカル固有のファイルやリンクは戻らない。
-3. コピーしたツールに `--repo` で元のリポジトリの絶対パスを渡し、移行開始時の全体世代と `--app all` を使う。上記の検証、予行演習、本実行、実環境との照合の順に進める。
+テンプレートが別ファイルを参照する場合は参照元も調べる。例えば Windows の Neovim と Yazi の共通設定は `home/dot_config/` 配下にある。管理元を変更した場合は動作確認後に差分をレビューし、Mac 側でコミットする。
 
-[移行ツールの仕様](../scripts/migration/README.md) も確認する。保存対象はファイルの内容、種類、モード、リンク参照先。ACL や拡張属性の完全な復元は保証しない。
+### 配置先を戻す
+
+次のコマンドは Mac のシェルと PowerShell 7 で共通。ファイル単位での適用には親ディレクトリが必要。親も失われた場合は、先に配置先と親のリンクの有無を確認し、必要なディレクトリだけを作成する。差分は、現在の配置先から管理元の内容に戻したときの変化を示す。
+
+```sh
+chezmoi source-path "$HOME/.config/wezterm/wezterm.lua"
+chezmoi diff "$HOME/.config/wezterm/wezterm.lua"
+chezmoi apply -nv "$HOME/.config/wezterm/wezterm.lua"
+```
+
+対象以外に変更がなく、現在の内容を置き換えてよい場合に限り実行する。競合の確認が出たらそのファイルの差分を確認する。強制適用は避ける。
+
+```sh
+chezmoi apply "$HOME/.config/wezterm/wezterm.lua"
+chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
+chezmoi apply -nv "$HOME/.config/wezterm/wezterm.lua"
+```
+
+`verify` が成功し、再適用の予行演習で変更予定がないことを確認する。続けて[アプリの動作](verification.md)を確認する。

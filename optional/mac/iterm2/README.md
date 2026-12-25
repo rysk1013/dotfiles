@@ -35,13 +35,3 @@ backup=$(mktemp -d "$HOME/iterm2-backup.XXXXXXXX") && mv -n "$profile" "$backup/
 mv -n "$backup/dotfiles.json" "$profile"
 chezmoi verify "$profile"
 ```
-
-## 移行前の Default 自体を復元する場合
-
-旧方式で更新した Default の復元に限り、移行用の Swift ツールを使う。通常の切り戻しには不要。iTerm2 を終了し、リポジトリ直下で保存 ID を指定する。差分を確認し、復元するときだけ最後の行を実行する。
-
-```sh
-backup="$HOME/.dotfiles-backups/iterm2/<保存ID>/Default.json"
-swift scripts/migration/mac/iterm2.swift --check "$backup"
-swift scripts/migration/mac/iterm2.swift --apply "$backup"
-```

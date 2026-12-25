@@ -96,7 +96,7 @@ chezmoi status
 - [日常の編集、アプリによる変更の取り込み、Git での共有](docs/editing.md)
 - [配置ルールの自動テストとアプリの動作確認](docs/verification.md)
 - [旧構成からの移行と Git での比較](docs/migration.md)
-- [設定とシンボリックリンクの復旧](docs/recovery.md)
+- [Mac・Windows の管理対象設定の復旧](docs/recovery.md)
 - [iTerm2 の Dynamic Profiles と切り戻し](optional/mac/iterm2/README.md)
 
 ## Mac のパッケージ導入

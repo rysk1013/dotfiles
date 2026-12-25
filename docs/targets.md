@@ -1,12 +1,12 @@
 # Mac と Windows の配置先一覧
 
-[home/](../home/) のファイルから、各アプリが読む実ファイルを生成する。表の管理元は `home/` からの相対パス。`--app` 列は [保存・復旧](recovery.md) で使う名前。
+[home/](../home/) のファイルから、各アプリが読む実ファイルを生成する。表の管理元は `home/` からの相対パス。[日常の復旧](recovery.md)では対象の配置先を指定する。
 
 [配置条件](../home/.chezmoiignore) は毎回評価される。コマンドは PATH、アプリは `/Applications` と `~/Applications` で検出する。ディレクトリ表記は管理元にあるファイルだけを指す。管理外のファイルは端末に残す。
 
 ## シェルとターミナル
 
-| `--app` | 管理元 | Mac の配置先 | 条件 |
+| アプリ | 管理元 | Mac の配置先 | 条件 |
 |---|---|---|---|
 | `zsh` | `dot_zshrc` | `~/.zshrc` | `zsh` |
 | `zsh` | `dot_zsh.d/` | `~/.zsh.d/` | `zsh` |
@@ -21,7 +21,7 @@ Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/com
 
 ## CLI とエディタ
 
-| `--app` | 管理元 | Mac の配置先 | 条件 |
+| アプリ | 管理元 | Mac の配置先 | 条件 |
 |---|---|---|---|
 | `bottom` | `dot_config/bottom/bottom.toml` | `~/.config/bottom/bottom.toml` | `btm` |
 | `leaf` | `dot_config/leaf/` | `~/.config/leaf/` | `leaf` |
@@ -36,9 +36,9 @@ Bash・Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md)
 
 ## Application Support 配下
 
-| `--app` | 管理元 | Mac の配置先 | 条件 |
+| アプリ | 管理元 | Mac の配置先 | 条件 |
 |---|---|---|---|
-| 個別管理 | `private_Library/private_Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `~/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `iTerm.app` または `iTerm2.app` |
+| `iTerm2` | `private_Library/private_Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `~/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json` | `iTerm.app` または `iTerm2.app` |
 | `ghostty` | `private_Library/private_Application Support/com.mitchellh.ghostty/config.ghostty` | `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` | `ghostty` または `Ghostty.app` |
 | `vscode` | `private_Library/private_Application Support/private_Code/User/settings.json` | `~/Library/Application Support/Code/User/settings.json` | `code` または `Visual Studio Code.app` |
 | `vscode-insiders` | `private_Library/private_Application Support/private_Code - Insiders/User/settings.json.tmpl` | `~/Library/Application Support/Code - Insiders/User/settings.json` | `code-insiders` または `Visual Studio Code - Insiders.app` |
