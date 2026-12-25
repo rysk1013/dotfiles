@@ -31,11 +31,15 @@ chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
 | テンプレートの出力を変更 | `.tmpl` または共通部品を手で編集する。OS 分岐を残す |
 | 変更を採用しない | 必要な退避を済ませ、対象を限定して適用する |
 
+### Neovim のプラグインを Mac でまとめて更新する
+
+通常版の `lazy-lock.json` は Git と chezmoi で管理する。Mac で更新して動作を確認し、採用したバージョンを Windows に共有する。更新通知のたびにコミットする必要はない。
+
 Neovim は両 OS とも `home/dot_config/nvim/` を編集する。Windows の `home/AppData/Local/nvim/` には同じ相対パスに `.tmpl` を付けた参照だけを置く。例えば `init.lua.tmpl` は `{{- include "dot_config/nvim/init.lua" -}}` の1行。ファイルを追加・移動・削除するときは対応するテンプレートも更新し、`tests/chezmoi.sh` で両者の一致を検証する。
 
 Windows で lazy-lock.json が更新された場合は対象ファイルの差分を確認し、採用する変更を Mac 側で共通の管理元に反映する。Windows 用テンプレートに re-add は行わない。
 
-Mac で Neovim のプラグイン更新後にロックファイルだけを取り込む例。LazyVim では `nvim` を `lazy-vim` に読み替える。
+[通常版の設定](../home/dot_config/nvim/lua/config/lazy.lua) の `checker` は更新を確認して通知する。更新するタイミングで Mac の Neovim から `:Lazy update` を実行する。更新後に再起動して動作を確認し、終了後に差分を確認する。Mac 専用の LazyVim は別管理のため、以下の両方のパスで `nvim` を `lazy-vim` に読み替える。
 
 ```sh
 lock="$HOME/.config/nvim/lazy-lock.json"
@@ -49,6 +53,8 @@ chezmoi re-add "$lock"
 git diff -- home/dot_config/nvim/lazy-lock.json
 chezmoi verify "$lock"
 ```
+
+### その他のアプリ
 
 Yazi は両 OS とも `home/dot_config/yazi/` で編集する。追加・削除時には `home/AppData/Roaming/yazi/config/` の対応する `.tmpl` も更新する。Windows の `keymap.toml.tmpl` で `!` のシェルだけを変更する。Windows の出力を re-add せず、共通設定と Windows 固有の変換を分けて維持する。
 
@@ -98,4 +104,4 @@ chezmoi verify "$lock"
 chezmoi status
 ```
 
-この操作で更新されるのはロックファイルだけ。インストール済みのプラグインの状態は Neovim で別途確認する。
+ここまででロックファイルが同期される。Windows の通常版 Neovim で `:Lazy restore` を実行し、プラグインを記録されたコミットに合わせる。通信が発生する場合がある。完了後に再起動して動作を確認し、終了後に同じ PowerShell で `chezmoi verify "$lock"` を再実行する。差分が出た場合は上書きせず、`chezmoi diff "$lock"` で内容を調べる。
