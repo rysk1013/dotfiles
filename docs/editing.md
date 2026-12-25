@@ -4,21 +4,20 @@
 
 ## 管理元を編集する
 
-WezTerm の例。`chezmoi edit` にはホーム側のパスを渡す。`chezmoi source-path` が示すファイルをエディタで直接開いてもよい。
+Mac と PowerShell 7 で共通の WezTerm の例。`chezmoi edit` にはホーム側のパスを渡す。`chezmoi source-path` が示すファイルをエディタで直接開いてもよい。
 
 ```sh
-target="$HOME/.config/wezterm/wezterm.lua"
-chezmoi source-path "$target"
-chezmoi edit "$target"
-chezmoi diff "$target"
-chezmoi apply -n -v "$target"
+chezmoi source-path "$HOME/.config/wezterm/wezterm.lua"
+chezmoi edit "$HOME/.config/wezterm/wezterm.lua"
+chezmoi diff "$HOME/.config/wezterm/wezterm.lua"
+chezmoi apply -n -v "$HOME/.config/wezterm/wezterm.lua"
 ```
 
-差分は現在のホーム側から適用後への変化を表す。必要なローカル変更があれば、先に次節の方法で取り込む。内容を確認してから同じ対象に適用する。
+差分は現在のホーム側から適用後への変化を表す。配置先にも必要な変更がある場合は退避し、管理元の編集を上書きしないよう差分を手で統合する。内容を確認してから同じ対象に適用する。
 
 ```sh
-chezmoi apply "$target"
-chezmoi verify "$target"
+chezmoi apply "$HOME/.config/wezterm/wezterm.lua"
+chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
 ```
 
 アプリを開いて動作を確認する。`verify` は配置結果を照合するため、画面表示やキー操作は別途確認する。
@@ -55,7 +54,7 @@ Yazi は両 OS とも `home/dot_config/yazi/` で編集する。追加・削除�
 
 Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイルごとに選ぶ。引数なしの `re-add` やディレクトリ全体の `add` は避ける。VS Code Insiders と Starship はテンプレートを使用している。
 
-## 端末フラグを変更する
+## Mac の端末フラグを変更する
 
 `chezmoi edit-config` で端末側の `[data]` にある `useBash`、`useVim`、`useLazyVim` のうち必要な値だけを変更する。回答は次回の初期化でも再利用される。
 
@@ -69,7 +68,7 @@ chezmoi apply -n -v
 
 ## Git で共有する
 
-動作確認後、変更した管理元だけをステージする。例は WezTerm の1ファイル。新規ファイルは `git status` でも確認する。
+Mac 側で動作確認後、変更した管理元だけをステージする。例は WezTerm の1ファイル。新規ファイルは `git status` でも確認する。
 
 ```sh
 git status --short --branch
@@ -78,4 +77,25 @@ git add -- home/dot_config/wezterm/wezterm.lua
 git diff --cached
 ```
 
-ステージ内容とブランチを確認し、手動でコミットする。共有するときだけ push する。別の端末では `git status` と `chezmoi diff` で未反映の変更を確認し、必要な変更を保存してから `git pull --ff-only` を行う。その後に改めて差分を確認して適用する。
+ステージ内容とブランチを確認し、手動でコミットする。共有するときだけ Mac から push する。
+
+### 別の端末で更新を受け取る
+
+リポジトリ直下で `git status --short --branch` と `chezmoi status` を確認する。未反映の変更があれば、先に差分を確認して必要な内容を保全する。意図したブランチで次を実行する。
+
+```sh
+git pull --ff-only
+chezmoi managed --include=files
+chezmoi apply -nv
+```
+
+取得に失敗した場合は適用を止める。差分を確認し、対象を指定して適用・検証する。例えば Windows で通常版 Neovim のロックファイルだけを同期する場合は次を実行する。
+
+```powershell
+$lock = Join-Path $HOME 'AppData/Local/nvim/lazy-lock.json'
+chezmoi apply "$lock"
+chezmoi verify "$lock"
+chezmoi status
+```
+
+この操作で更新されるのはロックファイルだけ。インストール済みのプラグインの状態は Neovim で別途確認する。

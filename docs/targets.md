@@ -32,7 +32,7 @@ Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/com
 | `lazy-vim` | `dot_config/lazy-vim/` | `~/.config/lazy-vim/` | `nvim` と `useLazyVim = true` |
 | `vim` | `dot_vimrc` | `~/.vimrc` | `vim` と `useVim = true` |
 
-Bash・Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md) 後に配置を確認する。LazyVim は `NVIM_APPNAME=lazy-vim nvim` で起動し、通常版とロックファイルを分ける。[Neovim のキー一覧](nvim/keymaps.md) は配布しない。
+Bash・Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md#mac-の端末フラグを変更する) 後に配置を確認する。LazyVim は `NVIM_APPNAME=lazy-vim nvim` で起動し、通常版とロックファイルを分ける。[Neovim のキー一覧](nvim/keymaps.md) は配布しない。
 
 ## Application Support 配下
 
@@ -56,6 +56,10 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 ## Windows
 
 Starship と WezTerm は `~/.config` 配下に配置する。配置先や親にシンボリックリンクやジャンクションがある場合は適用を止め、参照先と管理外ファイルを確認する。リンク先の実体は削除しない。
+
+Windows の WezTerm は [platform.lua](../home/dot_config/wezterm/platform.lua) で起動シェルを `pwsh.exe`、開始ディレクトリを `$HOME/workspace` に指定する。別の場所に clone した場合も、開始ディレクトリが存在することを確認する。Yazi の `g` → `d` は両 OS とも [keymap.toml](../home/dot_config/yazi/keymap.toml) の `~/Workspace/dotfiles` に移動する。
+
+### PowerShell 7
 
 Windows で `pwsh.exe` を検出すると、[PowerShell 7 の共通プロファイル](../home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1) が配置対象になる。Windows PowerShell 5.1 や別ホスト用のプロファイルには適用しない。
 

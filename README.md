@@ -2,29 +2,45 @@
 
 Mac と Windows の設定は [home/](home/) を管理元として chezmoi で配置する。Windows で既存の PowerShell プロファイルがある場合は、[端末固有設定の分離](docs/targets.md#windows)を済ませるまで一括適用しない。
 
+初回は [Mac](#mac-の初回セットアップ) または [Windows](#windows-の初回セットアップ) の手順を使う。設定済みの端末で更新を取り込む場合は [Git で共有する](docs/editing.md#git-で共有する) を参照する。
+
 ## Mac の初回セットアップ
 
 既存の設定がある場合は、[配置先一覧](docs/targets.md)と照合し、残したい変更をリポジトリ外に退避する。配置先や親にシンボリックリンクがあれば、参照先を確認するまで適用を止める。
 
 1. Git と Homebrew を用意し、`brew install chezmoi` で chezmoi を導入する。
-2. リポジトリを手動で clone する。既に clone 済みならその作業ツリーを使う。
-3. リポジトリ直下で次を実行する。`.chezmoiroot` が管理元を `home/` に切り替える。
+2. 新規の場合は以下の例で取得する。既に clone 済みなら、そのリポジトリ直下に移動する。
+
+```sh
+git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
+cd "$HOME/Workspace/dotfiles"
+```
+
+リポジトリ直下に `.chezmoiroot` と `home/` があることを確認する。見つからない場合はブランチを確認し、初期化を止める。未初期化の場合だけ次を実行する。既に別の管理元を使っている場合は上書きせずに作業を止める。
 
 ```sh
 chezmoi init --source "$PWD"
-chezmoi source-path
-chezmoi managed
-chezmoi diff
 ```
 
 Bash・Vim・LazyVim の質問は必要な項目だけ有効にする。既定はすべて無効。後から変更する場合は `chezmoi edit-config` で `[data]` の `useBash`、`useVim`、`useLazyVim` を編集する。無効にしても配置済みのファイルは残る。
 
-対象と差分を確認してから適用する。対象を限定するときは各コマンドに同じ配置先を渡す。
+初期化済みの端末もここから確認する。管理元がこのリポジトリの `home` で、[配置先一覧](docs/targets.md)と管理対象が一致することを確認する。
+
+```sh
+chezmoi source-path
+chezmoi managed --include=files
+chezmoi apply -nv
+```
+
+予行演習の差分に問題がなければ適用する。対象を限定するときは各コマンドに同じ配置先を渡す。
 
 ```sh
 chezmoi apply
 chezmoi verify
+chezmoi status
 ```
+
+`verify` が成功し、`status` に差分がなければ、[各アプリの動作](docs/verification.md)を確認する。
 
 ## Windows の初回セットアップ
 
@@ -36,7 +52,7 @@ Git と Scoop を用意し、普段使う PowerShell 7（`pwsh.exe`）で実行�
 scoop install chezmoi
 ```
 
-既に clone 済みなら、そのリポジトリの直下に移動して次の節へ進む。新規の場合は次の例で `$HOME/Workspace/dotfiles` に取得する。移行ブランチのマージ前に試す場合は、clone 後に `git switch migration/chezmoi` を実行する。
+既に clone 済みなら、そのリポジトリの直下に移動して次の節へ進む。新規の場合は次の例で `$HOME/Workspace/dotfiles` に取得する。
 
 ```powershell
 $repo = Join-Path $HOME 'Workspace/dotfiles'
@@ -44,9 +60,11 @@ git clone https://github.com/rysk1013/dotfiles.git "$repo"
 Set-Location -LiteralPath $repo
 ```
 
+必要なアプリを先に導入する場合は、[Windows のパッケージ管理](#windows-のパッケージ管理)でインストールを済ませ、次の初期化に進む。
+
 ### 2. 管理元と配置先を確認する
 
-リポジトリ直下に `.chezmoiroot` と `home/` があることを確認する。未初期化の場合だけ次を実行する。既に別の管理元を使っている場合は、既存の設定を上書きせずに作業を止める。
+リポジトリ直下に `.chezmoiroot` と `home/` があることを確認する。見つからない場合はブランチを確認し、初期化を止める。未初期化の場合だけ次を実行する。既に別の管理元を使っている場合は、既存の設定を上書きせずに作業を止める。
 
 ```powershell
 chezmoi init --source "$PWD"
@@ -70,7 +88,7 @@ $PROFILE
 | Neovim | `AppData/Local/nvim/` |
 | Yazi | `AppData/Roaming/yazi/config/` |
 
-**既存の設定がある場合は、一括適用の前に確認する。** `$PROFILE` やアプリの読み込み先が表と異なる場合、配置先や親にリンクがある場合は、[配置先と切り替え手順](docs/targets.md#windows)を確認する。既存の PowerShell プロファイルを初めて移行するときは、元のファイルを `.bak` に保存し、端末固有の設定を同じフォルダの `local.ps1` に分離する。既存の `.bak` と `local.ps1` は上書きしない。
+**適用前に読み込み先を確認する。** `$PROFILE` やアプリの読み込み先が表と異なる場合、配置先や親にリンクがある場合は、[配置先と切り替え手順](docs/targets.md#windows)を確認する。既存の PowerShell プロファイルを初めて移行するときは、元のファイルを `.bak` に保存し、端末固有の設定を同じフォルダの `local.ps1` に分離する。既存の `.bak` と `local.ps1` は上書きしない。
 
 ### 3. 差分を確認して適用する
 
@@ -120,7 +138,30 @@ chezmoi 自体は手動導入のため除外する。`--no-upgrade` で一括更
 
 ## Windows のパッケージ管理
 
-Scoop の管理対象は [packages.txt](packages/windows/packages.txt) で指定する。リポジトリ直下から PowerShell で一覧を更新する場合は次を実行する。
+Scoop と Git を用意し、リポジトリ直下で PowerShell 7 を使う。パッケージの導入は任意。chezmoi による設定の適用とは別に行う。
+
+### 保存済みの一覧から一括インストールする
+
+[scoopfile.json](packages/windows/scoopfile.json) に登録されたバケット（パッケージの取得元）とアプリを確認する。
+
+```powershell
+$scoopfile = Get-Content -Raw -LiteralPath './packages/windows/scoopfile.json' | ConvertFrom-Json
+$scoopfile.buckets | Select-Object Name, Source
+$scoopfile.apps | Select-Object Name, Source
+```
+
+すべて導入する場合は次を実行する。[`scoop import`](https://github.com/ScoopInstaller/Scoop/blob/master/libexec/scoop-import.ps1) はバケットを追加し、各アプリを導入する。バケットから取得するアプリのバージョンは JSON の記録と異なる場合がある。
+
+```powershell
+scoop import ./packages/windows/scoopfile.json
+scoop list
+```
+
+chezmoi を初期化済みの場合は、導入後に新しい PowerShell 7 で `chezmoi managed --include=files` と `chezmoi apply -nv` を実行し、[配置先と差分を確認して適用する](#3-差分を確認して適用する)。
+
+### 保存済みの一覧を更新する
+
+[packages.txt](packages/windows/packages.txt) にエクスポート対象のアプリ名を1行に1件ずつ記載する。バージョンや日時を含む行はアプリ名と一致しないため除外される。
 
 ```powershell
 ./packages/windows/export.ps1
