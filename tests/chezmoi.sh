@@ -11,7 +11,10 @@ support='private_Library/private_Application Support'
 profile=Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 win_nvim=AppData/Local/nvim
 win_yazi=AppData/Roaming/yazi/config
-common=(.config/starship.toml .config/wezterm/wezterm.lua)
+shared_files=(
+  .config/starship.toml
+  .config/wezterm/wezterm.lua
+)
 
 # Each test gets its own directory, shell variables and chezmoi state.
 run_test() (
@@ -211,11 +214,11 @@ test_iterm2_detection() {
 
 test_windows_powershell() {
   setup_windows
-  expect_files "${common[@]}"
+  expect_files "${shared_files[@]}"
   install_mock pwsh.exe
   prepare_local_powershell
   touch "$source_dir/Documents/PowerShell/local.ps1" "$source_dir/$profile.bak"
-  expect_files "${common[@]}" "$profile"
+  expect_files "${shared_files[@]}" "$profile"
   cm apply "$dest/$profile"
   cm verify "$dest/$profile"
   cmp "$source_dir/$profile" "$dest/$profile"
@@ -224,7 +227,7 @@ test_windows_powershell() {
   grep -qx '# backup' "$dest/$profile.bak"
   remove_mock pwsh.exe
   cm apply
-  expect_files "${common[@]}"
+  expect_files "${shared_files[@]}"
   cmp "$source_dir/$profile" "$dest/$profile"
 }
 
@@ -232,13 +235,13 @@ test_windows_neovim() {
   setup_windows
   fixture_tree dot_config/nvim
   install_mock pwsh.exe
-  expect_files "${common[@]}" "$profile"
+  expect_files "${shared_files[@]}" "$profile"
   mkdir -p "$dest/AppData/Local/nvim-data"
   echo keep > "$dest/AppData/Local/nvim-data/local"
   test ! -e "$dest/$win_nvim"
   install_mock nvim
   {
-    printf '%s\n' "${common[@]}" "$profile"
+    printf '%s\n' "${shared_files[@]}" "$profile"
     expected_tree dot_config/nvim "$win_nvim"
   } | expect_managed
   cm apply "$dest/$win_nvim"
@@ -249,7 +252,7 @@ test_windows_neovim() {
   grep -qx keep "$dest/AppData/Local/nvim-data/local"
   grep -qx local "$dest/$win_nvim/local.lua"
   remove_mock nvim
-  expect_files "${common[@]}" "$profile"
+  expect_files "${shared_files[@]}" "$profile"
   cm apply
   cmp "$source_dir/dot_config/nvim/init.lua" "$dest/$win_nvim/init.lua"
 }
@@ -258,13 +261,13 @@ test_windows_yazi() {
   setup_windows
   fixture_tree dot_config/yazi
   install_mock pwsh.exe
-  expect_files "${common[@]}" "$profile"
+  expect_files "${shared_files[@]}" "$profile"
   mkdir -p "$dest/AppData/Roaming/yazi/state"
   echo keep > "$dest/AppData/Roaming/yazi/state/local"
   test ! -e "$dest/$win_yazi"
   install_mock yazi
   {
-    printf '%s\n' "${common[@]}" "$profile"
+    printf '%s\n' "${shared_files[@]}" "$profile"
     expected_tree dot_config/yazi "$win_yazi"
   } | expect_managed
   cm apply "$dest/$win_yazi"
@@ -279,7 +282,7 @@ test_windows_yazi() {
   grep -qx local "$dest/$win_yazi/local.toml"
   grep -qx keep "$dest/AppData/Roaming/yazi/state/local"
   remove_mock yazi
-  expect_files "${common[@]}" "$profile"
+  expect_files "${shared_files[@]}" "$profile"
   cm apply
   cmp "$source_dir/dot_config/yazi/yazi.toml" "$dest/$win_yazi/yazi.toml"
 }
@@ -296,7 +299,7 @@ test_windows_deployment() {
   fixture dot_config/wezterm/keybinds.lua
   fixture dot_config/wezterm/platform.lua
   {
-    printf '%s\n' "${common[@]}" .config/wezterm/{keybinds,platform}.lua "$profile"
+    printf '%s\n' "${shared_files[@]}" .config/wezterm/{keybinds,platform}.lua "$profile"
     expected_tree dot_config/nvim "$win_nvim"
     expected_tree dot_config/yazi "$win_yazi"
   } | expect_managed
@@ -319,14 +322,14 @@ test_os_detection() {
   install_mock zsh pwsh.exe yazi
   initialize windows
   {
-    printf '%s\n' "${common[@]}" "$profile"
+    printf '%s\n' "${shared_files[@]}" "$profile"
     expected_tree dot_config/yazi "$win_yazi"
   } | expect_managed
   cm cat "$dest/.config/starship.toml" | grep -F "\$fill" >/dev/null
 
   initialize darwin
   {
-    printf '%s\n' "${common[@]}" .zshrc
+    printf '%s\n' "${shared_files[@]}" .zshrc
     expected_tree dot_config/yazi .config/yazi
   } | expect_managed
   cm cat "$dest/.config/starship.toml" | grep '^right_format =' >/dev/null
