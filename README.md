@@ -6,9 +6,11 @@ Mac と Windows の設定を [chezmoi](https://www.chezmoi.io/) で管理する�
 
 ## 初回セットアップ
 
-Git と各 OS のパッケージマネージャーを用意する。clone 済みの場合はリポジトリ直下に移動する。
+導入済みのツールのインストールは省略する。clone 済みの場合は既存のリポジトリ直下に移動する。
 
 ### Mac（Homebrew）
+
+[Homebrew](https://brew.sh/ja/) をインストールし、完了時の案内に従って PATH を設定する。`brew` と `git` が使えることを確認してから次を実行する。
 
 ```sh
 brew install chezmoi
@@ -17,6 +19,14 @@ cd "$HOME/Workspace/dotfiles"
 ```
 
 ### Windows（PowerShell 7・Scoop）
+
+通常権限の PowerShell で [Scoop](https://scoop.sh/) をインストールする。Git（`git`）と PowerShell 7（`pwsh`）のうち、未導入のものだけを指定する。
+
+```powershell
+scoop install git pwsh
+```
+
+PowerShell 7 を開き、次を実行する。
 
 ```powershell
 scoop install chezmoi
