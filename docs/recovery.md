@@ -8,7 +8,7 @@
 | 管理元の内容 | Git の履歴と対象限定の再適用 |
 | iTerm2 のプロファイル | [個別の復旧手順](../optional/mac/iterm2/README.md) |
 
-ローカル固有設定は各端末の元の場所に残し、復旧対象から除外する。Mac の `multipass.zsh`・`pnpm.zsh`、Windows の `local.ps1`・`wsl-net.ps1` などは上書き・削除しない。
+端末固有の設定は復旧対象から除外し、上書き・削除しない。
 
 ## Git と chezmoi で管理する設定
 
