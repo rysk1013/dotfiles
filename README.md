@@ -161,14 +161,16 @@ chezmoi を初期化済みの場合は、導入後に新しい PowerShell 7 で 
 
 ### 保存済みの一覧を更新する
 
-[packages.txt](packages/windows/packages.txt) にエクスポート対象のアプリ名を1行に1件ずつ記載する。バージョンや日時を含む行はアプリ名と一致しないため除外される。
+[packages.txt](packages/windows/packages.txt) にアプリ名だけを1行に1件ずつ記載する。読み込み時に前後の空白、空行、重複を取り除く。PowerShell 7 で次を実行し、保存結果の差分を確認する。
 
 ```powershell
 ./packages/windows/export.ps1
 git diff -- packages/windows/scoopfile.json
 ```
 
-スクリプトは導入済みのアプリから一覧にあるものを選び、`scoopfile.json` を上書きする。パッケージの導入は手動で行う。
+スクリプトは全バケットと、一覧にある導入済みアプリを保存する。未導入のアプリは警告して除外する。以前の保存内容から削除される場合があるため、警告と差分を確認してからコミットする。
+
+一覧が空の場合、対象アプリが0件の場合、Scoop の実行や出力の検証に失敗した場合は処理を中断する。`scoopfile.json` は同じディレクトリの一時ファイルに書き込み、内容を確認してから置き換える。パッケージの導入は手動で行う。
 
 ## VS Code の拡張機能
 
