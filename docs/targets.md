@@ -50,7 +50,7 @@ VS Code の2版は独立して判定する。Ghostty の旧 `config` は管理�
 - [Karabiner-Elements](../optional/mac/karabiner-elements/) のルールは Git で内容と履歴だけを管理する。
 - [iTerm2](../optional/mac/iterm2/README.md) の既定プロファイルの選択とフォント導入は手動で行う。
 - [Homebrew](../packages/mac/Brewfile)、[Scoop](../packages/windows/) のパッケージと VS Code の拡張機能は必要なときだけ手動で導入する。
-- [AutoHotkey](../optional/windows/auto-hot-key/script.ahk) の設定と [StrokesPlus](../optional/windows/strokesPlus/strokesPlus.spexport) のエクスポートは Git で内容を管理する。自動配置、起動登録、インポートは行わない。
+- [AutoHotkey](../optional/windows/AutoHotkey/script.ahk) の設定と [StrokesPlus](../optional/windows/strokesPlus/strokesPlus.spexport) のエクスポートは Git で内容を管理する。自動配置、起動登録、インポートは行わない。
 - ローカルの `multipass.zsh`、`pnpm.zsh`、セッション、ログ、キャッシュ、秘密鍵、認証情報は取り込まない。
 
 ## Windows
