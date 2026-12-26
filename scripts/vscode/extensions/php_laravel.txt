@@ -1,0 +1,10 @@
+xdebug.php-debug
+neilbrayfield.php-docblocker
+bmewburn.vscode-intelephense-client
+ryannaddy.laravel-artisan
+onecentlin.laravel-blade
+amiralizadeh9480.laravel-extra-intellisense
+junstyle.php-cs-fixer
+mehedidracula.php-namespace-resolver
+brapifra.phpserver
+persoderlind.vscode-phpcbf
