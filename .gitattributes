@@ -1,0 +1,2 @@
+# lazy.nvim writes LF on both macOS and Windows.
+home/dot_config/nvim/lazy-lock.json text eol=lf

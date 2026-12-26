@@ -1,0 +1,107 @@
+# 日常の編集と反映
+
+リポジトリ版を正とし、端末ごとに必要な設定だけを手動で反映する。以下はリポジトリ直下での操作例。[配置先一覧](targets.md) で管理元と対象を確認できる。
+
+## 管理元を編集する
+
+Mac と PowerShell 7 で共通の WezTerm の例。`chezmoi edit` にはホーム側のパスを渡す。`chezmoi source-path` が示すファイルをエディタで直接開いてもよい。
+
+```sh
+chezmoi source-path "$HOME/.config/wezterm/wezterm.lua"
+chezmoi edit "$HOME/.config/wezterm/wezterm.lua"
+chezmoi diff "$HOME/.config/wezterm/wezterm.lua"
+chezmoi apply -n -v "$HOME/.config/wezterm/wezterm.lua"
+```
+
+差分は現在のホーム側から適用後への変化を表す。配置先にも必要な変更がある場合は退避し、管理元の編集を上書きしないよう差分を手で統合する。内容を確認してから同じ対象に適用する。
+
+```sh
+chezmoi apply "$HOME/.config/wezterm/wezterm.lua"
+chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
+```
+
+アプリを開いて動作を確認する。`verify` は配置結果を照合するため、画面表示やキー操作は別途確認する。
+
+## アプリが設定を書き換えたとき
+
+| 採用する変更 | 操作 |
+|---|---|
+| 通常ファイルの変更をすべて採用 | 差分を確認し、該当ファイルだけ `chezmoi re-add` する |
+| 一部だけ採用 | 管理元に必要な変更を手で転記し、差分を再確認する |
+| テンプレートの出力を変更 | `.tmpl` または共通部品を手で編集する。OS 分岐を残す |
+| 変更を採用しない | 必要な退避を済ませ、対象を限定して適用する |
+
+### Neovim のプラグインを Mac でまとめて更新する
+
+通常版の `lazy-lock.json` は Git と chezmoi で管理する。Mac で更新して動作を確認し、採用したバージョンを Windows に共有する。更新通知のたびにコミットする必要はない。
+
+Neovim は両 OS とも `home/dot_config/nvim/` を編集する。Windows の `home/AppData/Local/nvim/` には同じ相対パスに `.tmpl` を付けた参照だけを置く。例えば `init.lua.tmpl` は `{{- include "dot_config/nvim/init.lua" -}}` の1行。ファイルを追加・移動・削除するときは対応するテンプレートも更新し、`tests/chezmoi.sh` で両者の一致を検証する。
+
+Windows で lazy-lock.json が更新された場合は対象ファイルの差分を確認し、採用する変更を Mac 側で共通の管理元に反映する。Windows 用テンプレートに re-add は行わない。
+
+[通常版の設定](../home/dot_config/nvim/lua/config/lazy.lua) の `checker` は更新を確認して通知する。更新するタイミングで Mac の Neovim から `:Lazy update` を実行する。更新後に再起動して動作を確認し、終了後に差分を確認する。Mac 専用の LazyVim は別管理のため、以下の両方のパスで `nvim` を `lazy-vim` に読み替える。
+
+```sh
+lock="$HOME/.config/nvim/lazy-lock.json"
+chezmoi diff "$lock"
+```
+
+ホーム側の内容をすべて採用するときだけ次を実行する。
+
+```sh
+chezmoi re-add "$lock"
+git diff -- home/dot_config/nvim/lazy-lock.json
+chezmoi verify "$lock"
+```
+
+### その他のアプリ
+
+Yazi は両 OS とも `home/dot_config/yazi/` で編集する。追加・削除時には `home/AppData/Roaming/yazi/config/` の対応する `.tmpl` も更新する。Windows の `keymap.toml.tmpl` で `!` のシェルだけを変更する。Windows の出力を re-add せず、共通設定と Windows 固有の変換を分けて維持する。
+
+Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイルごとに選ぶ。引数なしの `re-add` やディレクトリ全体の `add` は避ける。VS Code Insiders と Starship はテンプレートを使用している。
+
+## Mac の端末フラグを変更する
+
+`chezmoi edit-config` で端末側の `[data]` にある `useBash`、`useVim`、`useLazyVim` のうち必要な値だけを変更する。回答は次回の初期化でも再利用される。
+
+```sh
+chezmoi managed
+chezmoi diff
+chezmoi apply -n -v
+```
+
+有効にしたアプリが検出されなければ配置されない。無効化しても既に配置したファイルは残り、アプリから読み込まれる場合がある。
+
+## Git で共有する
+
+Mac 側で動作確認後、変更した管理元だけをステージする。例は WezTerm の1ファイル。新規ファイルは `git status` でも確認する。
+
+```sh
+git status --short --branch
+git diff -- home/dot_config/wezterm/wezterm.lua
+git add -- home/dot_config/wezterm/wezterm.lua
+git diff --cached
+```
+
+ステージ内容とブランチを確認し、手動でコミットする。共有するときだけ Mac から push する。
+
+### 別の端末で更新を受け取る
+
+リポジトリ直下で `git status --short --branch` と `chezmoi status` を確認する。未反映の変更があれば、先に差分を確認して必要な内容を保全する。意図したブランチで次を実行する。
+
+```sh
+git pull --ff-only
+chezmoi managed --include=files
+chezmoi apply -nv
+```
+
+取得に失敗した場合は適用を止める。差分を確認し、対象を指定して適用・検証する。例えば Windows で通常版 Neovim のロックファイルだけを同期する場合は次を実行する。
+
+```powershell
+$lock = Join-Path $HOME 'AppData/Local/nvim/lazy-lock.json'
+chezmoi apply "$lock"
+chezmoi verify "$lock"
+chezmoi status
+```
+
+ここまででロックファイルが同期される。Windows の通常版 Neovim で `:Lazy restore` を実行し、プラグインを記録されたコミットに合わせる。通信が発生する場合がある。完了後に再起動して動作を確認し、終了後に同じ PowerShell で `chezmoi verify "$lock"` を再実行する。差分が出た場合は上書きせず、`chezmoi diff "$lock"` で内容を調べる。

@@ -1,0 +1,98 @@
+# Swagger・OpenAPI の定義をプレビューし、記述を検証する
+arjun.swagger-viewer
+
+# 入力中のファイル名やパスを補完する
+christian-kohler.path-intellisense
+
+# ファイルの言語モードを JSON に切り替えて内容を整形する
+clemenspeters.format-json
+
+# Markdown の書式や記述ルールの違反を検出する
+davidanson.vscode-markdownlint
+
+# ESLint の診断結果をエディタに表示する
+dbaeumer.vscode-eslint
+
+# Git のファイル履歴を表示し、ブランチやコミットを比較する
+donjayamanne.githistory
+
+# コードの各行を最後に変更した人とコミットを表示する
+eamodio.gitlens
+
+# .editorconfig に従ってインデントや改行などを設定する
+editorconfig.editorconfig
+
+# JSON の整形や圧縮を行う
+eriklynd.json-tools
+
+# Prettier でソースコードを整形する
+esbenp.prettier-vscode
+
+# ファイルやディレクトリのパスの入力候補を表示する
+ionutvmi.path-autocomplete
+
+# ワークスペースごとにウィンドウの色を変えて見分けやすくする
+johnpapa.vscode-peacock
+
+# Git のブランチとコミットの関係をグラフで表示する
+mhutchie.git-graph
+
+# .env ファイルの構文を色分けする
+mikestead.dotenv
+
+# 全角スペースを強調表示する
+mosapride.zenkaku
+
+# エクスプローラーからファイルを複製する
+mrmlnc.vscode-duplicate
+
+# Docker コンテナやイメージを管理する
+ms-azuretools.vscode-docker
+
+# コンテナ内の開発環境を VS Code で開く
+ms-vscode-remote.remote-containers
+
+# コード中のカラーコードを実際の色で表示する
+naumovs.color-highlight
+
+# JSON とエスケープされた JSON 文字列を相互に変換する
+nextfaze.json-parse-stringify
+
+# JSON をツリー形式で表示・編集する
+nickdemayo.vscode-json-editor
+
+# インデントの深さに応じて色分けする
+oderwat.indent-rainbow
+
+# ファイルやフォルダーに Material Design のアイコンを表示する
+pkief.material-icon-theme
+
+# JSON から TypeScript や Go などの型定義を生成する
+quicktype.quicktype
+
+# YAML の構文を検証し、スキーマに基づいて入力を補完する
+redhat.vscode-yaml
+
+# 選択したテキスト同士やクリップボードの内容との差分を表示する
+ryu1kn.partial-diff
+
+# 日本語の単語の区切りに合わせてカーソルを移動する
+sgryjp.japanese-word-handler
+
+# 行末の余分な空白を強調表示・削除する
+shardulm94.trailing-spaces
+
+# コピー履歴から過去のテキストを選んで貼り付ける
+sirtobi.code-clip-ring
+
+# JavaScript・TypeScript の補完時に import 文を自動で追加する
+steoates.autoimport
+
+# 現在のファイルにあるメソッドを一覧から選んで定義へ移動する
+trixnz.go-to-method
+
+# TODO や FIXME などのキーワードを強調表示する
+wayou.vscode-todo-highlight
+
+# 選択した文字列を camelCase や snake_case などに変換する
+wmaurer.change-case

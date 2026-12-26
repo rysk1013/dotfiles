@@ -1,0 +1,402 @@
+#!/usr/bin/env bash
+# Run the real deployment rules against a disposable home and a mock PATH.
+set -Eeuo pipefail
+trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2' ERR
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+chezmoi=$(command -v chezmoi)
+tmp=$(mktemp -d /tmp/chezmoi-test.XXXXXXXX)
+trap 'rm -rf -- "$tmp"' EXIT
+
+support='private_Library/private_Application Support'
+profile=Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+win_nvim=AppData/Local/nvim
+win_yazi=AppData/Roaming/yazi/config
+shared_files=(
+  .config/starship.toml
+  .config/wezterm/wezterm.lua
+)
+
+# Each test gets its own directory, shell variables and chezmoi state.
+run_test() (
+  mkdir "$tmp/$1"
+  cd "$tmp/$1"
+  base=$(pwd -P)
+  mock_path="$base/bin"
+  dest="$base/dest"
+  source_dir="$base/repo/home"
+  mkdir -p "$dest/Applications" repo/home bin
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1
+  git init -q repo
+  "$1"
+  echo "PASS: $1"
+)
+
+setup_test() {
+  cp "$root/.chezmoiroot" repo/
+  # Fail before invoking chezmoi if the application probe cannot be isolated.
+  grep -Fq '"/Applications"' "$root/home/.chezmoiignore"
+  sed 's|"/Applications"|"./mock-apps"|g' "$root/home/.chezmoiignore" > repo/home/.chezmoiignore
+  touch config.toml repo/home/unknown
+}
+
+fixture() {
+  mkdir -p "$source_dir/$(dirname "$1")"
+  cp "$root/home/$1" "$source_dir/$1"
+}
+
+fixture_tree() {
+  mkdir -p "$source_dir/$1"
+  cp -R "$root/home/$1/." "$source_dir/$1/"
+}
+
+install_mock() {
+  local tool
+  for tool in "$@"; do
+    ln -s /usr/bin/true "bin/$tool"
+  done
+}
+
+remove_mock() {
+  unlink "bin/$1"
+}
+
+cm() {
+  env -i HOME="$dest" PATH="$mock_path" "$chezmoi" \
+    --config "$base/config.toml" --destination "$dest" \
+    --cache "$base/cache" --persistent-state "$base/state" \
+    --override-data "{\"chezmoi\":{\"os\":\"$system\"}}" "$@" </dev/null
+}
+
+initialize() {
+  system=$1
+  shift
+  # init evaluates the OS before --override-data is available.
+  sed "s/\.chezmoi\.os/\"$system\"/g" "$root/home/.chezmoi.toml.tmpl" > repo/home/.chezmoi.toml.tmpl
+  cm --source "$base/repo" init --config-path "$base/config.toml" --force --promptDefaults "$@"
+}
+
+expect_managed() {
+  LC_ALL=C sort > expected
+  cm managed --include=files,symlinks | LC_ALL=C sort > actual
+  diff -u expected actual
+}
+
+expect_files() {
+  if (( $# )); then
+    printf '%s\n' "$@" | expect_managed
+  else
+    expect_managed </dev/null
+  fi
+}
+
+expected_tree() (
+  cd "$source_dir/$1"
+  find . -type f | sed "s|^\./|$2/|"
+)
+
+setup_common() {
+  setup_test
+  fixture dot_config/starship.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+  fixture dot_config/wezterm/wezterm.lua
+  install_mock starship wezterm
+}
+
+setup_windows() {
+  setup_common
+  fixture "$profile"
+  fixture_tree "$win_nvim"
+  fixture_tree "$win_yazi"
+  initialize windows
+}
+
+prepare_local_powershell() {
+  local_ps="$dest/Documents/PowerShell/local.ps1"
+  mkdir -p "$(dirname "$local_ps")"
+  echo '# local settings' > "$local_ps"
+  echo '# backup' > "$dest/$profile.bak"
+}
+
+# Deployment tests
+test_cli_detection() {
+  setup_test
+  fixture dot_config/tmux/tmux.conf
+  initialize darwin
+  expect_files
+  cm apply
+  test ! -e "$dest/.config/tmux"
+  install_mock tmux
+  expect_files .config/tmux/tmux.conf
+  cm apply
+  local tmux_dir="$dest/.config/tmux"
+  cmp "$source_dir/dot_config/tmux/tmux.conf" "$tmux_dir/tmux.conf"
+  echo local > "$tmux_dir/local.conf"
+  cm apply
+  cm verify
+  grep -qx local "$tmux_dir/local.conf"
+  remove_mock tmux
+  echo custom > "$tmux_dir/tmux.conf"
+  expect_files
+  cm apply
+  grep -qx custom "$tmux_dir/tmux.conf"
+}
+
+test_optional_flags() {
+  local app target
+  setup_test
+  fixture dot_bashrc
+  fixture dot_vimrc
+  fixture dot_config/lazy-vim/init.lua
+  fixture dot_config/nvim/lazy-lock.json
+  for app in Bash Vim LazyVim; do
+    initialize darwin --prompt --promptBool "Enable $app configuration=true"
+    expect_files
+  done
+  install_mock bash vim nvim
+  local normal=.config/nvim/lazy-lock.json
+  initialize darwin --prompt
+  expect_files "$normal"
+  for app in Bash Vim LazyVim; do
+    case "$app" in
+      Bash) target=.bashrc ;;
+      Vim) target=.vimrc ;;
+      LazyVim) target=.config/lazy-vim/init.lua ;;
+    esac
+    initialize darwin --prompt --promptBool "Enable $app configuration=true"
+    initialize darwin
+    expect_files "$normal" "$target"
+    cm apply
+    cm verify
+    initialize darwin --prompt
+    expect_files "$normal"
+    cm apply
+    test -f "$dest/$target"
+  done
+}
+
+test_vscode_detection() {
+  local suffix bundle
+  setup_test
+  initialize darwin
+  fixture "$support/private_Code/User/settings.json"
+  fixture "$support/private_Code - Insiders/User/settings.json.tmpl"
+  for suffix in '' ' - Insiders'; do
+    bundle="$dest/Applications/Visual Studio Code$suffix.app"
+    mkdir "$bundle"
+    expect_files "Library/Application Support/Code$suffix/User/settings.json"
+    rmdir "$bundle"
+    expect_files
+  done
+
+  # Older shells may still expose the Insiders bundle's internal "code".
+  local insiders_bin="$dest/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"
+  mkdir -p "$insiders_bin"
+  ln -s /usr/bin/true "$insiders_bin/code"
+  mock_path="$insiders_bin:$base/bin"
+  expect_files "Library/Application Support/Code - Insiders/User/settings.json"
+
+  install_mock code
+  mock_path="$base/bin:$insiders_bin"
+  expect_files "Library/Application Support/Code/User/settings.json" \
+    "Library/Application Support/Code - Insiders/User/settings.json"
+}
+
+test_iterm2_detection() {
+  setup_test
+  initialize darwin
+  local profile='iTerm2/DynamicProfiles/dotfiles.json'
+  local target="Library/Application Support/$profile"
+  fixture "$support/$profile"
+  expect_files
+  mkdir "$dest/Applications/iTerm.app"
+  expect_files "$target"
+  cm apply
+  cmp "$source_dir/$support/$profile" "$dest/$target"
+  local local_profile="${dest}/${target%/*}/local.json"
+  echo '{}' > "$local_profile"
+  cm apply
+  cm verify
+  grep -qx '{}' "$local_profile"
+  rmdir "$dest/Applications/iTerm.app"
+  expect_files
+  cm apply
+  cmp "$source_dir/$support/$profile" "$dest/$target"
+  mkdir "$dest/Applications/iTerm2.app"
+  expect_files "$target"
+}
+
+test_windows_powershell() {
+  setup_windows
+  expect_files "${shared_files[@]}"
+  install_mock pwsh.exe
+  prepare_local_powershell
+  touch "$source_dir/Documents/PowerShell/local.ps1" "$source_dir/$profile.bak"
+  expect_files "${shared_files[@]}" "$profile"
+  cm apply "$dest/$profile"
+  cm verify "$dest/$profile"
+  cmp "$source_dir/$profile" "$dest/$profile"
+  cm apply
+  grep -qx '# local settings' "$local_ps"
+  grep -qx '# backup' "$dest/$profile.bak"
+  remove_mock pwsh.exe
+  cm apply
+  expect_files "${shared_files[@]}"
+  cmp "$source_dir/$profile" "$dest/$profile"
+}
+
+test_windows_neovim() {
+  setup_windows
+  fixture_tree dot_config/nvim
+  install_mock pwsh.exe
+  expect_files "${shared_files[@]}" "$profile"
+  mkdir -p "$dest/AppData/Local/nvim-data"
+  echo keep > "$dest/AppData/Local/nvim-data/local"
+  test ! -e "$dest/$win_nvim"
+  install_mock nvim
+  {
+    printf '%s\n' "${shared_files[@]}" "$profile"
+    expected_tree dot_config/nvim "$win_nvim"
+  } | expect_managed
+  cm apply "$dest/$win_nvim"
+  cm verify "$dest/$win_nvim"
+  diff -r "$source_dir/dot_config/nvim" "$dest/$win_nvim"
+  echo local > "$dest/$win_nvim/local.lua"
+  cm apply "$dest/$win_nvim"
+  grep -qx keep "$dest/AppData/Local/nvim-data/local"
+  grep -qx local "$dest/$win_nvim/local.lua"
+  remove_mock nvim
+  expect_files "${shared_files[@]}" "$profile"
+  cm apply
+  cmp "$source_dir/dot_config/nvim/init.lua" "$dest/$win_nvim/init.lua"
+}
+
+test_windows_yazi() {
+  setup_windows
+  fixture_tree dot_config/yazi
+  install_mock pwsh.exe
+  expect_files "${shared_files[@]}" "$profile"
+  mkdir -p "$dest/AppData/Roaming/yazi/state"
+  echo keep > "$dest/AppData/Roaming/yazi/state/local"
+  test ! -e "$dest/$win_yazi"
+  install_mock yazi
+  {
+    printf '%s\n' "${shared_files[@]}" "$profile"
+    expected_tree dot_config/yazi "$win_yazi"
+  } | expect_managed
+  cm apply "$dest/$win_yazi"
+  cm verify "$dest/$win_yazi"
+  cp -R "$source_dir/dot_config/yazi" expected-yazi
+  sed 's/shell "[$]SHELL" --block/shell pwsh.exe --block/' \
+    "$source_dir/dot_config/yazi/keymap.toml" > expected-yazi/keymap.toml
+  grep -Fq 'shell pwsh.exe --block' expected-yazi/keymap.toml
+  diff -r expected-yazi "$dest/$win_yazi"
+  echo local > "$dest/$win_yazi/local.toml"
+  cm apply "$dest/$win_yazi"
+  grep -qx local "$dest/$win_yazi/local.toml"
+  grep -qx keep "$dest/AppData/Roaming/yazi/state/local"
+  remove_mock yazi
+  expect_files "${shared_files[@]}" "$profile"
+  cm apply
+  cmp "$source_dir/dot_config/yazi/yazi.toml" "$dest/$win_yazi/yazi.toml"
+}
+
+test_windows_deployment() {
+  setup_windows
+  fixture_tree dot_config/nvim
+  fixture_tree dot_config/yazi
+  install_mock pwsh.exe yazi nvim
+  prepare_local_powershell
+  mkdir -p "$dest/$win_nvim" "$dest/$win_yazi"
+  echo local > "$dest/$win_nvim/local.lua"
+  echo local > "$dest/$win_yazi/local.toml"
+  fixture dot_config/wezterm/keybinds.lua
+  fixture dot_config/wezterm/platform.lua
+  {
+    printf '%s\n' "${shared_files[@]}" .config/wezterm/{keybinds,platform}.lua "$profile"
+    expected_tree dot_config/nvim "$win_nvim"
+    expected_tree dot_config/yazi "$win_yazi"
+  } | expect_managed
+  cm apply
+  cm verify
+  cm apply -nv > pending
+  test ! -s pending
+  grep -qx '# local settings' "$local_ps"
+  grep -qx '# backup' "$dest/$profile.bak"
+  grep -qx local "$dest/$win_nvim/local.lua"
+  grep -qx local "$dest/$win_yazi/local.toml"
+}
+
+test_os_detection() {
+  setup_common
+  fixture "$profile"
+  fixture dot_zshrc
+  fixture_tree dot_config/yazi
+  fixture_tree "$win_yazi"
+  install_mock zsh pwsh.exe yazi
+  initialize windows
+  {
+    printf '%s\n' "${shared_files[@]}" "$profile"
+    expected_tree dot_config/yazi "$win_yazi"
+  } | expect_managed
+  cm cat "$dest/.config/starship.toml" | grep -F "\$fill" >/dev/null
+
+  initialize darwin
+  {
+    printf '%s\n' "${shared_files[@]}" .zshrc
+    expected_tree dot_config/yazi .config/yazi
+  } | expect_managed
+  cm cat "$dest/.config/starship.toml" | grep '^right_format =' >/dev/null
+  cm apply
+  cm verify
+  diff -r "$source_dir/dot_config/yazi" "$dest/.config/yazi"
+
+  initialize linux
+  expect_files
+}
+
+# Regression tests
+test_zsh_load_order() {
+  local dir="$dest/.zsh.d"
+  mkdir -p "$dir" "$dest/.local/bin"
+  cp "$root/home/dot_zshrc" "$dest/.zshrc"
+  cp "$root/home/dot_zsh.d/path.zsh" "$dir/"
+  cat >> "$dir/path.zsh" <<'ZSH'
+if [[ "$PATH" == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"* ]]; then
+  echo unexpected-insiders-path
+fi
+echo path
+ZSH
+  ln -s /usr/bin/true "$dest/.local/bin/chezmoi-test-command"
+  echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/eval.zsh"
+  echo 'echo other' > "$dir/other.zsh"
+  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
+  printf '%s\n' path eval other > expected
+  diff -u expected actual
+}
+
+test_neovim_lf() {
+  local lock=home/dot_config/nvim/lazy-lock.json
+  cp "$root/.gitattributes" repo/
+  fixture dot_config/nvim/lazy-lock.json
+  git -C repo -c core.attributesFile=/dev/null check-attr text eol -- "$lock" > actual
+  printf '%s\n' "$lock: text: set" "$lock: eol: lf" > expected
+  diff -u expected actual
+  LC_ALL=C tr -d $'\r' < "repo/$lock" > normalized
+  cmp normalized "repo/$lock"
+}
+
+main() {
+  run_test test_cli_detection
+  run_test test_optional_flags
+  run_test test_vscode_detection
+  run_test test_iterm2_detection
+  run_test test_windows_powershell
+  run_test test_windows_neovim
+  run_test test_windows_yazi
+  run_test test_windows_deployment
+  run_test test_os_detection
+  run_test test_zsh_load_order
+  run_test test_neovim_lf
+}
+
+main

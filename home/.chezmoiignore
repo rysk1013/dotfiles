@@ -1,0 +1,184 @@
+# Only deploy explicitly enabled targets, including their parent directories.
+**
+
+# Common detection and deployment
+{{ if or .isMac .isWindows }}
+{{ $hasStarship := lookPath "starship" }}
+{{ $hasWezTerm := lookPath "wezterm" }}
+{{ $hasYazi := lookPath "yazi" }}
+{{ $hasNvim := lookPath "nvim" }}
+{{ $appDirs := list "/Applications" (joinPath .chezmoi.homeDir "Applications") }}
+{{ if .isMac }}
+{{   range $dir := $appDirs }}
+{{     $hasWezTerm = or $hasWezTerm (stat (joinPath $dir "WezTerm.app")) }}
+{{   end }}
+{{ end }}
+
+{{ if $hasStarship }}
+!.config/
+!.config/starship.toml
+{{ end }}
+{{ if $hasWezTerm }}
+!.config/
+!.config/wezterm/
+!.config/wezterm/**
+{{ end }}
+
+# macOS
+{{ if .isMac }}
+
+# CLI detection
+{{ $hasZsh := lookPath "zsh" }}
+{{ $hasSheldon := lookPath "sheldon" }}
+{{ $hasBottom := lookPath "btm" }}
+{{ $hasHerdr := lookPath "herdr" }}
+{{ $hasLeaf := lookPath "leaf" }}
+{{ $hasTmux := lookPath "tmux" }}
+{{ $hasBash := lookPath "bash" }}
+{{ $hasVim := lookPath "vim" }}
+
+# GUI detection
+{{ $hasZed := lookPath "zed" }}
+{{ $hasGhostty := lookPath "ghostty" }}
+{{ $hasCode := lookPath "code" }}
+{{ if hasSuffix "/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" $hasCode }}
+{{   $hasCode = false }}
+{{ end }}
+{{ $hasInsiders := lookPath "code-insiders" }}
+{{ $hasITerm2 := false }}
+{{ range $dir := $appDirs }}
+{{   $hasITerm2 = or $hasITerm2 (stat (joinPath $dir "iTerm.app")) (stat (joinPath $dir "iTerm2.app")) }}
+{{   $hasZed = or $hasZed (stat (joinPath $dir "Zed.app")) }}
+{{   $hasGhostty = or $hasGhostty (stat (joinPath $dir "Ghostty.app")) }}
+{{   $hasCode = or $hasCode (stat (joinPath $dir "Visual Studio Code.app")) }}
+{{   $hasInsiders = or $hasInsiders (stat (joinPath $dir "Visual Studio Code - Insiders.app")) }}
+{{ end }}
+
+# zsh-abbr requires the plugin in the managed Sheldon configuration.
+{{ $hasZshAbbr := false }}
+{{ $pluginFile := "dot_config/sheldon/plugins.toml" }}
+{{ if and $hasZsh $hasSheldon (stat (joinPath .chezmoi.sourceDir $pluginFile)) }}
+{{   $plugins := (include $pluginFile | fromToml).plugins }}
+{{   $hasZshAbbr = hasKey $plugins "zsh-abbr" }}
+{{ end }}
+
+# Shell
+{{ if $hasZsh }}
+!.zshrc
+!.zsh.d/
+!.zsh.d/**
+{{ end }}
+{{ if and $hasZsh $hasSheldon }}
+!.config/
+!.config/sheldon/
+!.config/sheldon/plugins.toml
+{{ end }}
+{{ if $hasZshAbbr }}
+!.config/
+!.config/zsh-abbr/
+!.config/zsh-abbr/user-abbreviations
+{{ end }}
+
+# CLI tools
+{{ if $hasBottom }}
+!.config/
+!.config/bottom/
+!.config/bottom/bottom.toml
+{{ end }}
+{{ if $hasHerdr }}
+!.config/
+!.config/herdr/
+!.config/herdr/config.toml
+{{ end }}
+{{ if $hasLeaf }}
+!.config/
+!.config/leaf/
+!.config/leaf/**
+{{ end }}
+{{ if $hasTmux }}
+!.config/
+!.config/tmux/
+!.config/tmux/**
+{{ end }}
+{{ if $hasYazi }}
+!.config/
+!.config/yazi/
+!.config/yazi/**
+{{ end }}
+
+# Editors
+{{ if $hasNvim }}
+!.config/
+!.config/nvim/
+!.config/nvim/**
+{{ end }}
+{{ if $hasZed }}
+!.config/
+!.config/zed/
+!.config/zed/settings.json
+{{ end }}
+
+# Application Support
+{{ if or $hasGhostty $hasCode $hasInsiders $hasITerm2 }}
+!Library/
+!Library/Application Support/
+{{ end }}
+{{ if $hasITerm2 }}
+!Library/Application Support/iTerm2/
+!Library/Application Support/iTerm2/DynamicProfiles/
+!Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json
+{{ end }}
+{{ if $hasGhostty }}
+!Library/Application Support/com.mitchellh.ghostty/
+!Library/Application Support/com.mitchellh.ghostty/config.ghostty
+{{ end }}
+{{ if $hasCode }}
+!Library/Application Support/Code/
+!Library/Application Support/Code/User/
+!Library/Application Support/Code/User/settings.json
+{{ end }}
+{{ if $hasInsiders }}
+!Library/Application Support/Code - Insiders/
+!Library/Application Support/Code - Insiders/User/
+!Library/Application Support/Code - Insiders/User/settings.json
+{{ end }}
+
+# Optional
+{{ if and (get . "useBash") $hasBash }}
+!.bashrc
+{{ end }}
+{{ if and (get . "useVim") $hasVim }}
+!.vimrc
+{{ end }}
+{{ if and (get . "useLazyVim") $hasNvim }}
+!.config/
+!.config/lazy-vim/
+!.config/lazy-vim/**
+{{ end }}
+{{ end }}{{/* macOS */}}
+
+# Windows
+{{ if .isWindows }}
+{{ $hasPwsh := lookPath "pwsh.exe" }}
+
+{{ if $hasPwsh }}
+!Documents/
+!Documents/PowerShell/
+!Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+{{ end }}
+
+{{ if $hasYazi }}
+!AppData/
+!AppData/Roaming/
+!AppData/Roaming/yazi/
+!AppData/Roaming/yazi/config/
+!AppData/Roaming/yazi/config/**
+{{ end }}
+{{ if $hasNvim }}
+!AppData/
+!AppData/Local/
+!AppData/Local/nvim/
+!AppData/Local/nvim/**
+{{ end }}
+{{ end }}{{/* Windows */}}
+{{ end }}{{/* Supported operating systems */}}
