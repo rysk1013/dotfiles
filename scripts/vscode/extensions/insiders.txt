@@ -1,3 +1,8 @@
+# Live Share でコードをリアルタイムに共同編集・デバッグする
 ms-vsliveshare.vsliveshare
+
+# Live Share と共同作業向けの関連拡張機能をまとめて導入する
 ms-vsliveshare.vsliveshare-pack
+
+# ローカルサーバーを起動し、ファイルの変更時にブラウザーを自動更新する
 ritwickdey.liveserver
