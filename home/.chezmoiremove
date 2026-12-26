@@ -1,0 +1,6 @@
+{{ if and (or .isMac .isWindows) (lookPath "nvim") }}
+{{ $dir := ternary "AppData/Local/nvim" ".config/nvim" .isWindows }}
+{{ range list "cmp" "fyler" "indent-blankline" "render-markdown" }}
+{{ $dir }}/lua/plugins/{{ . }}.lua
+{{ end }}
+{{ end }}
