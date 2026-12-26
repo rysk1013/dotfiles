@@ -41,6 +41,9 @@
 {{ $hasZed := lookPath "zed" }}
 {{ $hasGhostty := lookPath "ghostty" }}
 {{ $hasCode := lookPath "code" }}
+{{ if hasSuffix "/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" $hasCode }}
+{{   $hasCode = false }}
+{{ end }}
 {{ $hasInsiders := lookPath "code-insiders" }}
 {{ $hasITerm2 := false }}
 {{ range $dir := $appDirs }}

@@ -15,7 +15,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 | tmux | 未導入時の除外、導入後の配置、再適用時の管理外ファイル保持、削除後のローカル変更の保持 |
 | Bash・Vim・LazyVim | 初期値、アプリとフラグの組み合わせ、再初期化での回答保持、無効化後のファイル保持、通常版 Neovim との分離 |
 | iTerm2 | 未導入時の除外、アプリ検出、JSON の一致、管理外プロファイルとアプリ削除後の設定保持 |
-| VS Code | 通常版と Insiders のアプリを個別に検出し、対応する設定だけを選択 |
+| VS Code | 通常版と Insiders を個別に検出し、Insiders 内の `code` が PATH にあっても通常版の設定を誤って配置しない |
 | PowerShell 7 | Windows で pwsh.exe がある場合だけ配置し、local.ps1、.bak、アンインストール後の設定を保持 |
 | Windows の Neovim | 検出時の配置先、共通管理元との全ファイル比較、管理外の Lua と nvim-data の保持、アプリ削除後の設定保持 |
 | Windows の Yazi | 配置条件、Windows 用のシェル、テーマを含む全ファイルの内容、管理外設定と state の保持、Mac との分離 |

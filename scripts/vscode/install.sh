@@ -30,6 +30,10 @@ if [[ $1 == insiders && ( $2 == base || $2 == all ) ]]; then
 fi
 
 cli=$(type -P "$name" || true)
+# An inherited PATH may expose the Insiders bundle's internal "code".
+if [[ $1 == stable && $cli == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" ]]; then
+  cli=''
+fi
 if [[ -z $cli ]]; then
   for dir in "$HOME/Applications" /Applications; do
     candidate="$dir/$app.app/Contents/Resources/app/bin/code"

@@ -4,8 +4,8 @@ typeset -U PATH path
 export PATH="/opt/homebrew/bin:$PATH"
 
 ##### VSCode #####
+# Use code-insiders for Insiders. Its bundled "code" would shadow stable.
 export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
-export PATH="$PATH:/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"
 
 ##### Volta #####
 export VOLTA_HOME="$HOME/.volta"

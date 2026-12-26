@@ -21,6 +21,7 @@ run_test() (
   mkdir "$tmp/$1"
   cd "$tmp/$1"
   base=$(pwd -P)
+  mock_path="$base/bin"
   dest="$base/dest"
   source_dir="$base/repo/home"
   mkdir -p "$dest/Applications" repo/home bin
@@ -60,7 +61,7 @@ remove_mock() {
 }
 
 cm() {
-  env -i HOME="$dest" PATH="$base/bin" "$chezmoi" \
+  env -i HOME="$dest" PATH="$mock_path" "$chezmoi" \
     --config "$base/config.toml" --destination "$dest" \
     --cache "$base/cache" --persistent-state "$base/state" \
     --override-data "{\"chezmoi\":{\"os\":\"$system\"}}" "$@" </dev/null
@@ -186,6 +187,18 @@ test_vscode_detection() {
     rmdir "$bundle"
     expect_files
   done
+
+  # Older shells may still expose the Insiders bundle's internal "code".
+  local insiders_bin="$dest/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"
+  mkdir -p "$insiders_bin"
+  ln -s /usr/bin/true "$insiders_bin/code"
+  mock_path="$insiders_bin:$base/bin"
+  expect_files "Library/Application Support/Code - Insiders/User/settings.json"
+
+  install_mock code
+  mock_path="$base/bin:$insiders_bin"
+  expect_files "Library/Application Support/Code/User/settings.json" \
+    "Library/Application Support/Code - Insiders/User/settings.json"
 }
 
 test_iterm2_detection() {
@@ -347,7 +360,12 @@ test_zsh_load_order() {
   mkdir -p "$dir" "$dest/.local/bin"
   cp "$root/home/dot_zshrc" "$dest/.zshrc"
   cp "$root/home/dot_zsh.d/path.zsh" "$dir/"
-  echo 'echo path' >> "$dir/path.zsh"
+  cat >> "$dir/path.zsh" <<'ZSH'
+if [[ "$PATH" == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"* ]]; then
+  echo unexpected-insiders-path
+fi
+echo path
+ZSH
   ln -s /usr/bin/true "$dest/.local/bin/chezmoi-test-command"
   echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/eval.zsh"
   echo 'echo other' > "$dir/other.zsh"
