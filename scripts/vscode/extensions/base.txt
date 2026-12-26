@@ -4,17 +4,11 @@ arjun.swagger-viewer
 # 入力中のファイル名やパスを補完する
 christian-kohler.path-intellisense
 
-# ファイルの言語モードを JSON に切り替えて内容を整形する
-clemenspeters.format-json
-
 # Markdown の書式や記述ルールの違反を検出する
 davidanson.vscode-markdownlint
 
 # ESLint の診断結果をエディタに表示する
 dbaeumer.vscode-eslint
-
-# Git のファイル履歴を表示し、ブランチやコミットを比較する
-donjayamanne.githistory
 
 # コードの各行を最後に変更した人とコミットを表示する
 eamodio.gitlens
@@ -22,14 +16,8 @@ eamodio.gitlens
 # .editorconfig に従ってインデントや改行などを設定する
 editorconfig.editorconfig
 
-# JSON の整形や圧縮を行う
-eriklynd.json-tools
-
 # Prettier でソースコードを整形する
 esbenp.prettier-vscode
-
-# ファイルやディレクトリのパスの入力候補を表示する
-ionutvmi.path-autocomplete
 
 # ワークスペースごとにウィンドウの色を変えて見分けやすくする
 johnpapa.vscode-peacock
@@ -46,8 +34,8 @@ mosapride.zenkaku
 # エクスプローラーからファイルを複製する
 mrmlnc.vscode-duplicate
 
-# Docker コンテナやイメージを管理する
-ms-azuretools.vscode-docker
+# Container Tools でコンテナやイメージを管理する
+ms-azuretools.vscode-containers
 
 # コンテナ内の開発環境を VS Code で開く
 ms-vscode-remote.remote-containers
@@ -81,15 +69,6 @@ sgryjp.japanese-word-handler
 
 # 行末の余分な空白を強調表示・削除する
 shardulm94.trailing-spaces
-
-# コピー履歴から過去のテキストを選んで貼り付ける
-sirtobi.code-clip-ring
-
-# JavaScript・TypeScript の補完時に import 文を自動で追加する
-steoates.autoimport
-
-# 現在のファイルにあるメソッドを一覧から選んで定義へ移動する
-trixnz.go-to-method
 
 # TODO や FIXME などのキーワードを強調表示する
 wayou.vscode-todo-highlight

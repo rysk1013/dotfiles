@@ -25,6 +25,17 @@
 | `php_laravel` | [PHP・Laravel](../scripts/vscode/extensions/php_laravel.txt) |
 | `all` | 選択した製品の全カテゴリ |
 
+## 設定と前提ツール
+
+- Mac の設定では CSS の整形に `base` の Prettier、PHP の補完に `php_laravel` の Intelephense を使う。HTML の終了タグの挿入とタグ名の連動編集は VS Code の標準機能を使う。
+- PHP の保存時整形には、拡張機能のほかに PHP_CodeSniffer と WordPress Coding Standards が必要。VS Code から `phpcbf` を実行でき、`phpcs -i` に `WordPress` が表示されることを確認する。
+- Insiders の Live Server は [脆弱性の修正版](https://github.com/ritwickdey/vscode-live-server/security/advisories/GHSA-9qrh-552f-x896)（5.7.10 以降）を使う。既存環境では使用前にバージョンを確認する。
+
+## 必要な場合だけ追加する拡張機能
+
+- [Laravel Extra Intellisense](https://marketplace.visualstudio.com/items?itemName=amiralizadeh9480.laravel-extra-intellisense) は補完のためにアプリを定期的に実行する。導入済みの場合も通常は無効にし、信頼できるプロジェクトでのみ「有効にする（ワークスペース）」を選ぶ。
+- [Clipboard Ring](https://marketplace.visualstudio.com/items?itemName=sirtobi.code-clip-ring) はコピーした内容を履歴に残す。機密情報を扱う場合は無効にする。
+
 ## 実行時の動作
 
 引数なしで使い方を表示する。`code` または `code-insiders` を PATH、製品ごとの標準インストール先の順に探す。CLI に `--force` を渡す場合のみ、末尾に Mac では `--force`、Windows では `-Force` を付ける。導入に失敗した場合は残りを処理し、最後に失敗した ID を表示して異常終了する。

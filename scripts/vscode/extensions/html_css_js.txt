@@ -1,12 +1,3 @@
-# HTML・XML の開始タグに対応する終了タグを自動で挿入する
-formulahendry.auto-close-tag
-
-# HTML・XML のタグ名を変更すると対になるタグも更新する
-formulahendry.auto-rename-tag
-
-# Laravel のコードをスニペットから挿入する
-onecentlin.laravel5-snippets
-
 # HTML のクラス名や ID から CSS の定義を参照する
 pranaygp.vscode-css-peek
 

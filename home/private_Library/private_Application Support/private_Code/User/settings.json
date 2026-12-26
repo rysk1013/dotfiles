@@ -269,6 +269,8 @@
   // ------------------------------------
   // HTML
   "[html]": {
+    // 開始タグと終了タグの名前を連動して変更する
+    "editor.linkedEditing": true,
     // HTMLの整形フォーマット
     "editor.defaultFormatter": "vscode.html-language-features",
     // タブサイズ
@@ -277,7 +279,7 @@
   // css
   "[css]": {
     // CSSの整形フォーマットの選択
-    "editor.defaultFormatter": "HookyQR.beautify",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
     // タブサイズ
     "editor.tabSize": 2
   },
@@ -353,8 +355,8 @@
   // ------------------------------------
   // PHP
   // ------------------------------------
-  // サジェスト機能を有効にする
-  "php.suggest.basic": true,
+  // Intelephense と補完候補が重複しないようにする
+  "php.suggest.basic": false,
   // バリデーターを有効にする
   "php.validate.enable": true,
   "phpserver.port": 8888,
@@ -660,8 +662,6 @@
   // ------------------------------------
   // phpcbf
   // ------------------------------------
-  // パスの登録
-  "phpcbf.executablePath": "phpcbf.bat",
   // 保存時、PHPのコードを整形する
   "phpcbf.onsave": true,
   // 標準コーディングルールを設定する

@@ -1,6 +1,3 @@
-# Laravel のルート名やビュー名などの入力を補完する
-amiralizadeh9480.laravel-extra-intellisense
-
 # PHP のコード補完、定義への移動、エラー検出を行う
 bmewburn.vscode-intelephense-client
 
@@ -10,11 +7,11 @@ brapifra.phpserver
 # PHP CS Fixer で PHP コードを整形する
 junstyle.php-cs-fixer
 
-# PHP のクラス名から名前空間を解決し、use 文を追加する
-mehedidracula.php-namespace-resolver
-
 # PHP の関数やクラスに PHPDoc コメントを生成する
 neilbrayfield.php-docblocker
+
+# Laravel のコードをスニペットから挿入する
+onecentlin.laravel5-snippets
 
 # Laravel Blade の構文を色分けし、スニペットを提供する
 onecentlin.laravel-blade
