@@ -16,7 +16,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 | Nix | Mac で `nix` を検出した場合だけ `nix.conf` を配置し、同じディレクトリの別ファイルや Windows への配置を除外する |
 | Bash・Vim・LazyVim | 初期値、アプリとフラグの組み合わせ、再初期化での回答保持、無効化後のファイル保持、通常版 Neovim との分離 |
 | Bash | 一時ホームで対話時の読み込み順、共通設定、履歴と既存フックの共存、PATH の維持、非対話時の読み飛ばしを確認する |
-| Starship | Bash 用設定の配布条件、言語と Nix の表示設定、Bash から Zsh への設定の切り替え |
+| Starship | Bash 用設定の配布条件、Nix の表示設定、言語と時計の並びが Zsh と一致すること、Bash から Zsh への設定の切り替え |
 | iTerm2 | 未導入時の除外、アプリ検出、JSON の一致、管理外プロファイルとアプリ削除後の設定保持 |
 | VS Code | 通常版と Insiders を個別に検出し、Insiders 内の `code` が PATH にあっても通常版の設定を誤って配置しない |
 | PowerShell 7 | Windows で pwsh.exe がある場合だけ配置し、local.ps1、.bak、アンインストール後の設定を保持 |

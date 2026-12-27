@@ -261,7 +261,11 @@ test_shell_starship() {
   cm apply
   cm verify
   grep -F '$nix_shell' "$dest/$config" >/dev/null
-  grep -F '$nodejs' "$dest/$config" >/dev/null
+  # Bash uses a space fill before the same modules as Zsh's right prompt.
+  sed -n '/^right_format =/,/^"""/p' "$dest/.config/starship.toml" | grep '^\$' > expected
+  sed -n '/^\$fill/,/^\\n/p' "$dest/$config" | grep '^\$' > actual
+  { printf '%s\n' '$fill\'; cat expected; } | diff -u - actual
+  grep -Fx 'symbol = " "' "$dest/$config" >/dev/null
   grep -F '[palettes.tokyonight]' "$dest/$config" >/dev/null
   if grep -q '^right_format' "$dest/$config"; then return 1; fi
   grep -q '^right_format' "$dest/.config/starship.toml"

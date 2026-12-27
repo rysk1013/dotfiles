@@ -53,7 +53,7 @@ Mac では [端末フラグ](#mac-の端末フラグを変更する) の `useBas
 
 ## Starship のレイアウトを変更する
 
-Zsh と PowerShell は [starship.toml.tmpl](../home/dot_config/starship.toml.tmpl)、Bash は [starship-bash.toml.tmpl](../home/dot_config/starship-bash.toml.tmpl) を編集する。Zsh と Bash はそれぞれの `10-eval` で `STARSHIP_CONFIG` を指定する。Bash は言語バージョンを左側の Git 情報の後に表示し、時計は省略する。`$nix_shell` は Starship が Nix 環境を検出したときだけ表示される。
+Zsh と PowerShell は [starship.toml.tmpl](../home/dot_config/starship.toml.tmpl)、Bash は [starship-bash.toml.tmpl](../home/dot_config/starship-bash.toml.tmpl) を編集する。Zsh と Bash はそれぞれの `10-eval` で `STARSHIP_CONFIG` を指定する。Zsh は `right_format`、Bash は空白で埋める `$fill` を使い、言語バージョンと時計を右端に表示する。`$nix_shell` は Starship が Nix 環境を検出したときだけ表示される。
 
 ## アプリが設定を書き換えたとき
 
