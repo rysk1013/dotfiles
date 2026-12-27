@@ -152,6 +152,8 @@
 # Optional
 {{ if and (get . "useBash") $hasBash }}
 !.bashrc
+!.bash.d/
+!.bash.d/**
 {{ end }}
 {{ if and (get . "useVim") $hasVim }}
 !.vimrc

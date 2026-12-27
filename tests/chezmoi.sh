@@ -199,6 +199,45 @@ test_optional_flags() {
   done
 }
 
+test_bash_config() {
+  local file shell
+  setup_test
+  fixture dot_bashrc
+  fixture_tree dot_bash.d
+  fixture_tree .chezmoitemplates/shell
+  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  expect_files
+  install_mock bash
+  initialize darwin --prompt
+  expect_files
+  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  cm apply
+  cm verify
+  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash; do
+    /bin/bash -n "$file"
+  done
+  echo 'order+=a' > "$dest/.bash.d/00-test.bash"
+  echo 'order+=b' > "$dest/.bash.d/90-local.bash"
+  echo 'exit 1' > "$dest/.bash.d/ignored.sh"
+  for shell in /bin/bash "${BASH}"; do
+    env -i HOME="$dest" PATH="$mock_path" "$shell" -c '
+      source "$HOME/.bashrc"
+      [[ -z $order && -z $EDITOR && -z $PROMPT_COMMAND ]]
+    '
+    # Compare PATH at entry to .bashrc, after any system-wide Bash startup files.
+    env -i HOME="$dest" PATH="$mock_path:/usr/bin:/bin" "$shell" --noprofile --norc -ic '
+        expected_path=$PATH
+        PROMPT_COMMAND="echo existing"
+        source "$HOME/.bashrc"
+        [[ $order == ab && $PATH == "$expected_path" &&
+           $EDITOR == nvim && $VISUAL == nvim && -n $FZF_DEFAULT_OPTS &&
+           $HISTSIZE == 10000 && $HISTFILESIZE == 10000 &&
+           ${PROMPT_COMMAND[*]} == *"echo existing"*"history -a"* ]] &&
+        shopt -q histappend && declare -F y && alias ll && ! alias vim 2>/dev/null
+      ' > /dev/null
+  done
+}
+
 test_vscode_detection() {
   local suffix bundle
   setup_test
@@ -455,6 +494,7 @@ main() {
   run_test test_cli_detection
   run_test test_nix_detection
   run_test test_optional_flags
+  run_test test_bash_config
   run_test test_vscode_detection
   run_test test_iterm2_detection
   run_test test_windows_powershell

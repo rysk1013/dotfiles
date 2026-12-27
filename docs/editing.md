@@ -43,6 +43,14 @@ Zsh と Bash で共有する処理は [home/.chezmoitemplates/shell/](../home/.c
 
 現在は `00-path.zsh` で PATH を設定し、`10-eval.zsh` で Sheldon などを初期化する。その後、`20-alias.zsh` で zsh-abbr が使えない場合だけ alias を定義する。
 
+## Bash の設定を追加する
+
+Mac では [端末フラグ](#mac-の端末フラグを変更する) の `useBash` を `true` にする。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
+
+[.bashrc](../home/dot_bashrc) は対話シェルでだけ `~/.bash.d/*.bash` を名前順に読み込む。[管理元](../home/dot_bash.d/) は Zsh と同じ番号を使い、共通部分を参照するファイルには `.bash.tmpl` を付ける。配布後の拡張子は `.bash` になる。端末固有の設定は `~/.bash.d/90-local.bash` に置ける。
+
+`10-eval.bash` は Starship があれば初期化する。`30-options.bash` は履歴と補完を設定する。通常の Bash と `nix develop` の両方で起動元の PATH を維持するため、Homebrew やバージョン管理ツールのパスを先頭に追加しない。
+
 ## アプリが設定を書き換えたとき
 
 | 採用する変更 | 操作 |
