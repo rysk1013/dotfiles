@@ -26,6 +26,7 @@ Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/com
 | `bottom` | `dot_config/bottom/bottom.toml` | `~/.config/bottom/bottom.toml` | `btm` |
 | `leaf` | `dot_config/leaf/` | `~/.config/leaf/` | `leaf` |
 | `herdr` | `dot_config/herdr/config.toml` | `~/.config/herdr/config.toml` | `herdr` |
+| [Nix](nix.md) | `dot_config/nix/nix.conf` | `~/.config/nix/nix.conf` | `nix` |
 | `yazi` | `dot_config/yazi/` | `~/.config/yazi/` | `yazi` |
 | `zed` | `dot_config/zed/private_settings.json` | `~/.config/zed/settings.json` | `zed` または `Zed.app` |
 | `nvim` | `dot_config/nvim/` | `~/.config/nvim/` | `nvim` |
