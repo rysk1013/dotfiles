@@ -11,7 +11,7 @@
 | `zsh` | `dot_zshrc` | `~/.zshrc` | `zsh` |
 | `zsh` | `dot_zsh.d/` | `~/.zsh.d/` | `zsh` |
 | `sheldon` | `dot_config/sheldon/plugins.toml` | `~/.config/sheldon/plugins.toml` | `zsh` と `sheldon` |
-| `zsh-abbr` | `dot_config/zsh-abbr/user-abbreviations` | `~/.config/zsh-abbr/user-abbreviations` | Sheldon の条件を満たし、管理元に `[plugins.zsh-abbr]` がある |
+| `zsh-abbr` | `dot_config/zsh-abbr/user-abbreviations.tmpl` | `~/.config/zsh-abbr/user-abbreviations` | Sheldon の条件を満たし、管理元に `[plugins.zsh-abbr]` がある |
 | `starship` | `dot_config/starship.toml.tmpl` | `~/.config/starship.toml` | `starship` |
 | `wezterm` | `dot_config/wezterm/` | `~/.config/wezterm/` | `wezterm` または `WezTerm.app` |
 | `tmux` | `dot_config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | `tmux` |

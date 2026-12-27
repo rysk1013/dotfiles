@@ -470,6 +470,40 @@ test_os_detection() {
 }
 
 # Regression tests
+test_zsh_platforms() {
+  local template=dot_config/zsh-abbr/user-abbreviations.tmpl os
+  setup_test
+  fixture "$template"
+  fixture dot_config/sheldon/plugins.toml
+  install_mock zsh sheldon
+  for os in darwin linux; do
+    initialize "$os"
+    if [[ $os == darwin ]]; then
+      cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
+    else
+      cm execute-template --file "$source_dir/$template" > "$os.abbr"
+    fi
+    grep -Fq 'table {{.Names}}\t{{.Image}}' "$os.abbr"
+    /bin/zsh -n "$os.abbr"
+    env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+      OSTYPE=$1
+      source "$2"
+      print -l -- "${path[@]}"
+    ' zsh "$os" "$root/home/dot_zsh.d/00-path.zsh" > "$os.path"
+    grep -Fxq "$dest/go/bin" "$os.path"
+  done
+  grep -E '^abbr (dsoff|dson|dsreset|spotoff|spoton)=' darwin.abbr > mac-only
+  test "$(wc -l < mac-only)" -eq 5
+  grep '^abbr ' darwin.abbr | grep -Fxv -f mac-only > expected
+  grep '^abbr ' linux.abbr > actual
+  diff -u expected actual
+  local dir
+  for dir in /opt/homebrew/bin "/Applications/Visual Studio Code.app/Contents/Resources/app/bin"; do
+    grep -Fxq "$dir" darwin.path
+    if grep -Fxq "$dir" linux.path; then return 1; fi
+  done
+}
+
 test_zsh_load_order() {
   local dir="$dest/.zsh.d" item
   setup_test
@@ -554,6 +588,7 @@ main() {
   run_test test_windows_yazi
   run_test test_windows_deployment
   run_test test_os_detection
+  run_test test_zsh_platforms
   run_test test_zsh_load_order
   run_test test_neovim_lf
 }
