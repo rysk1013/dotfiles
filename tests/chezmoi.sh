@@ -384,19 +384,46 @@ test_zsh_load_order() {
   local dir="$dest/.zsh.d"
   mkdir -p "$dir" "$dest/.local/bin"
   cp "$root/home/dot_zshrc" "$dest/.zshrc"
-  cp "$root/home/dot_zsh.d/path.zsh" "$dir/"
-  cat >> "$dir/path.zsh" <<'ZSH'
+  cp "$root/home/dot_zsh.d/00-path.zsh" "$dir/"
+  cat >> "$dir/00-path.zsh" <<'ZSH'
 if [[ "$PATH" == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"* ]]; then
   echo unexpected-insiders-path
 fi
 echo path
 ZSH
   ln -s /usr/bin/true "$dest/.local/bin/chezmoi-test-command"
-  echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/eval.zsh"
-  echo 'echo other' > "$dir/other.zsh"
+  echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/10-eval.zsh"
+  cp "$root/home/dot_zsh.d/20-alias.zsh" "$dir/"
+  echo 'echo fallback' >> "$dir/20-alias.zsh"
+  echo 'echo other' > "$dir/aaa.zsh"
   env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
-  printf '%s\n' path eval other > expected
+  printf '%s\n' path eval fallback other > expected
   diff -u expected actual
+
+  # Without zsh-abbr, keep a small fallback even when nvim is unavailable.
+  echo 'PATH="$HOME/.local/bin"' > "$dir/00-path.zsh"
+  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+    source "$HOME/.zshrc"
+    [[ $aliases[rm] == "rm -v" && $aliases[rmi] == "rm -iv" &&
+       $aliases[rmd] == "rm -riv" && $aliases[la] == "ls -laF" &&
+       $aliases[ll] == "ls -l" && $aliases[glo] == "git log --oneline" &&
+       -n $aliases[glt] && -z $aliases[vim] ]]
+  ' > /dev/null
+  ln -s /usr/bin/true "$dest/.local/bin/nvim"
+  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+    source "$HOME/.zshrc"
+    [[ $aliases[vim] == nvim ]]
+  ' > /dev/null
+
+  # Simulate Sheldon loading zsh-abbr before 20-alias.zsh.
+  echo 'abbr() { :; }' >> "$dir/10-eval.zsh"
+  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+    source "$HOME/.zshrc"
+    for name in rm rmi rmd la ll glo glt vim; do
+      (( $+aliases[$name] )) && exit 1
+    done
+    exit 0
+  ' > /dev/null
 }
 
 test_neovim_lf() {

@@ -11,9 +11,9 @@ abbr zsource="source ~/.zshrc"
 
 abbr zshrc="chezmoi edit ~/.zshrc"
 abbr zshrci='code-insiders "$(chezmoi source-path ~/.zshrc)"'
-abbr zalias="chezmoi edit ~/.zsh.d/alias.zsh"
-abbr zeval="chezmoi edit ~/.zsh.d/eval.zsh"
-abbr zpath="chezmoi edit ~/.zsh.d/path.zsh"
+abbr zalias="chezmoi edit ~/.config/zsh-abbr/user-abbreviations"
+abbr zeval="chezmoi edit ~/.zsh.d/10-eval.zsh"
+abbr zpath="chezmoi edit ~/.zsh.d/00-path.zsh"
 
 # ------------------------------------------------------------------------------
 # File and directory
@@ -66,6 +66,7 @@ abbr dcbnc="docker compose build --no-cache"
 abbr dcu="docker compose up"
 abbr dcud="docker compose up -d"
 abbr dcd="docker compose down"
+abbr containers="docker ps --format 'table {{.Names}}\t{{.Image}}'"
 
 # multipass
 abbr mp="multipass"
@@ -91,3 +92,4 @@ abbr spoton="sudo mdutil -a -i on"
 # ------------------------------------------------------------------------------
 
 abbr ghost="ghostty +show-config --default"
+abbr ss="chezmoi edit ~/.config/starship.toml"

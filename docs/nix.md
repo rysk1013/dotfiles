@@ -12,7 +12,7 @@ nix --version
 chezmoi managed --include=files | grep -Fx '.config/nix/nix.conf'
 ```
 
-[path.zsh](../home/dot_zsh.d/path.zsh) は、読み取り可能な場合だけ `/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh` を読み込む。`nix` が見つからない場合は、このファイルの有無と `chezmoi diff ~/.zsh.d/path.zsh` を確認する。
+[00-path.zsh](../home/dot_zsh.d/00-path.zsh) は、読み取り可能な場合だけ `/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh` を読み込む。`nix` が見つからない場合は、このファイルの有無と `chezmoi diff ~/.zsh.d/00-path.zsh` を確認する。
 
 [配置条件](../home/.chezmoiignore)は、chezmoi を実行した時点の PATH で `nix` を検出する。最初の適用で Zsh の設定だけが反映された場合は、新しい Zsh から次の手順で Nix の設定を追加する。
 
