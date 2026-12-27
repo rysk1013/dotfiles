@@ -22,7 +22,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 | Windows の Yazi | 配置条件、Windows 用のシェル、テーマを含む全ファイルの内容、管理外設定と state の保持、Mac との分離 |
 | Windows 全体 | 5アプリを同時に検出した際の管理一覧、全体適用、verify、再適用時の差分とローカル設定の保持 |
 | OS 分岐 | Mac と Windows の共通対象、Mac 専用設定の除外、Starship の表示位置、未対応 OS での除外 |
-| Zsh | 一時ホームで `path.zsh` を一度だけ先に読み込み、`eval.zsh` からコマンドを検出でき、他の設定も読み込めること |
+| Zsh | 一時ホームで `00-path.zsh` → `10-eval.zsh` → `20-alias.zsh` → その他の順に各設定を一度ずつ読み込み、zsh-abbr の有無で alias が切り替わること |
 | Neovim の改行 | `lazy-lock.json` に Git 属性 `text eol=lf` が適用され、ファイルに CR が含まれないこと |
 
 Windows は Mac 上でテンプレートの OS 判定を模擬する。実際の配置先、権限、リンク、アプリの読み込みは Windows で別途確認する。
@@ -45,4 +45,10 @@ Windows は Mac 上でテンプレートの OS 判定を模擬する。実際の
 | iTerm2 | [dotfiles プロファイル](../optional/mac/iterm2/README.md) を選び、ウィンドウサイズ、フォント、履歴、配色と既存プロファイルの保持を確認する |
 | Ghostty・Zed | アプリと CLI の検出、Ghostty の旧 config と Zed の keymap.json の保持、Zed の settings.json の権限 600、表示テーマを確認する |
 | VS Code 両版 | CLI とアプリの検出、各 Code ディレクトリの権限 700、テーマとターミナル文字サイズを確認する。Mac の Insiders に Windows 専用パスがなく、phpcbf.onsave が残ることを確認する |
-| Zsh・Sheldon | 新しいシェルで起動エラーがなく、ローカル設定、VISUAL、zshrc エイリアスと補完が有効になる。zsh-abbr は Zsh と Sheldon があり、plugins.toml で有効な場合だけ配置される |
+| Zsh・Sheldon | 新しいシェルで起動エラーがなく、ローカル設定、VISUAL、補完が有効になる。Zsh と Sheldon があり、plugins.toml で zsh-abbr が有効な場合だけ短縮定義が配置される。対話入力で `zshrc` と `zalias` がそれぞれの設定ファイルを開くコマンドに展開されることを確認する |
+
+[カテゴリ番号付きの構成](editing.md#zsh-の設定を追加する)に移行する際は、`~/.zsh.d/` に旧名のファイルが残っていないか確認する。番号付きのファイルと対応する旧ファイルはローカルの変更を確認し、二重読み込みを避けるためディレクトリ外へ退避する。端末固有のファイルはそのまま残す。
+
+新しい Zsh で `whence -w abbr` と `alias rm` を確認する。Sheldon の初期化後に `abbr` 関数があれば、`~/.zsh.d/20-alias.zsh` は alias を定義しない。関数がなければ `rm`、`rmi`、`rmd`、`la`、`ll`、`glo`、`glt` が使える。`nvim` があれば `vim` も使える。
+
+どちらの環境でも `rm` は `rm -v` に展開され、毎回の削除確認は行わない。確認が必要な場合は `rmi`（`rm -iv`）を使う。

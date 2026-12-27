@@ -22,6 +22,25 @@ chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
 
 アプリを開いて動作を確認する。`verify` は配置結果を照合するため、画面表示やキー操作は別途確認する。
 
+## Zsh の設定を追加する
+
+[.zshrc](../home/dot_zshrc) は `~/.zsh.d/*.zsh` をファイル名順に読み込む。[home/dot_zsh.d/](../home/dot_zsh.d/) で管理するファイルは `NN-設定名.zsh` とし、設定名には英小文字と数字を使い、単語をハイフンで区切る。同じカテゴリには同じ2桁の番号を付ける。
+
+| 番号 | 用途 | ファイル名の例 |
+|---|---|---|
+| `00` | PATH | `00-path.zsh` |
+| `10` | ツールの初期化 | `10-eval.zsh` |
+| `20` | 代替エイリアス | `20-alias.zsh` |
+| `30` | シェルの基本設定 | `30-options.zsh` |
+| `40` | CLI ツール | `40-fzf.zsh` |
+| `50` | ターミナル | `50-wezterm.zsh` |
+| `60` | Zsh プラグイン | `60-zsh-autosuggestions.zsh` |
+| `90` | 端末固有の設定用に予約 | `90-local.zsh` |
+
+端末固有の設定はホーム側の `~/.zsh.d/` に置く。番号のない既存のローカル設定も引き続き読み込まれる。
+
+現在は `00-path.zsh` で PATH を設定し、`10-eval.zsh` で Sheldon などを初期化する。その後、`20-alias.zsh` で zsh-abbr が使えない場合だけ alias を定義する。
+
 ## アプリが設定を書き換えたとき
 
 | 採用する変更 | 操作 |
