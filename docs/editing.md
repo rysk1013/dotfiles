@@ -37,6 +37,8 @@ chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
 | `60` | Zsh プラグイン | `60-zsh-autosuggestions.zsh` |
 | `90` | 端末固有の設定用に予約 | `90-local.zsh` |
 
+Zsh と Bash で共有する処理は [home/.chezmoitemplates/shell/](../home/.chezmoitemplates/shell/) の `alias`、`editor`、`fzf`、`yazi` を直接編集する。シェル固有の処理は `NN-設定名.zsh.tmpl` に置く。例えば [20-alias.zsh.tmpl](../home/dot_zsh.d/20-alias.zsh.tmpl) は zsh-abbr の判定と `shell/alias` の参照を含む。chezmoi が展開すると配置先は `~/.zsh.d/20-alias.zsh` になる。
+
 端末固有の設定はホーム側の `~/.zsh.d/` に置く。番号のない既存のローカル設定も引き続き読み込まれる。
 
 現在は `00-path.zsh` で PATH を設定し、`10-eval.zsh` で Sheldon などを初期化する。その後、`20-alias.zsh` で zsh-abbr が使えない場合だけ alias を定義する。

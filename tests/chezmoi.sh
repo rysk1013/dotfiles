@@ -381,10 +381,23 @@ test_os_detection() {
 
 # Regression tests
 test_zsh_load_order() {
-  local dir="$dest/.zsh.d"
-  mkdir -p "$dir" "$dest/.local/bin"
-  cp "$root/home/dot_zshrc" "$dest/.zshrc"
-  cp "$root/home/dot_zsh.d/00-path.zsh" "$dir/"
+  local dir="$dest/.zsh.d" item
+  setup_test
+  fixture dot_zshrc
+  fixture dot_zsh.d/00-path.zsh
+  fixture_tree .chezmoitemplates/shell
+  for item in 20-alias 30-editor 40-fzf 40-yazi; do
+    fixture "dot_zsh.d/$item.zsh.tmpl"
+    /bin/bash -n "$source_dir/.chezmoitemplates/shell/${item#*-}"
+  done
+  install_mock zsh
+  initialize darwin
+  cm apply
+  cm verify
+  for item in "$dir"/*.zsh; do
+    /bin/zsh -n "$item"
+  done
+  mkdir -p "$dest/.local/bin"
   cat >> "$dir/00-path.zsh" <<'ZSH'
 if [[ "$PATH" == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"* ]]; then
   echo unexpected-insiders-path
@@ -393,7 +406,6 @@ echo path
 ZSH
   ln -s /usr/bin/true "$dest/.local/bin/chezmoi-test-command"
   echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/10-eval.zsh"
-  cp "$root/home/dot_zsh.d/20-alias.zsh" "$dir/"
   echo 'echo fallback' >> "$dir/20-alias.zsh"
   echo 'echo other' > "$dir/aaa.zsh"
   env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
@@ -407,7 +419,9 @@ ZSH
     [[ $aliases[rm] == "rm -v" && $aliases[rmi] == "rm -iv" &&
        $aliases[rmd] == "rm -riv" && $aliases[la] == "ls -laF" &&
        $aliases[ll] == "ls -l" && $aliases[glo] == "git log --oneline" &&
-       -n $aliases[glt] && -z $aliases[vim] ]]
+       -n $aliases[glt] && -z $aliases[vim] &&
+       $EDITOR == nvim && $VISUAL == nvim && -n $FZF_DEFAULT_COMMAND &&
+       -n $FZF_DEFAULT_OPTS && -n $functions[y] ]]
   ' > /dev/null
   ln -s /usr/bin/true "$dest/.local/bin/nvim"
   env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
