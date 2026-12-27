@@ -17,6 +17,7 @@
 | `tmux` | `dot_config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | `tmux` |
 | `bash` | `dot_bashrc` | `~/.bashrc` | `bash` と `useBash = true` |
 | `bash` | `dot_bash.d/` | `~/.bash.d/` | `bash` と `useBash = true` |
+| `starship` | `dot_config/starship-bash.toml.tmpl` | `~/.config/starship-bash.toml` | Mac で `useBash = true`、`bash` と `starship` がある |
 
 Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/common.toml) にある。WezTerm は共通設定、キー割り当て、OS 別の設定をそれぞれ `wezterm.lua`、`keybinds.lua`、`platform.lua` で管理する。
 

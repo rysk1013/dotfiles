@@ -51,6 +51,10 @@ Mac では [端末フラグ](#mac-の端末フラグを変更する) の `useBas
 
 `10-eval.bash` は Starship があれば初期化する。`30-options.bash` は履歴と補完を設定する。通常の Bash と `nix develop` の両方で起動元の PATH を維持するため、Homebrew やバージョン管理ツールのパスを先頭に追加しない。
 
+## Starship のレイアウトを変更する
+
+Zsh と PowerShell は [starship.toml.tmpl](../home/dot_config/starship.toml.tmpl)、Bash は [starship-bash.toml.tmpl](../home/dot_config/starship-bash.toml.tmpl) を編集する。Zsh と Bash はそれぞれの `10-eval` で `STARSHIP_CONFIG` を指定する。Bash は言語バージョンを左側の Git 情報の後に表示し、時計は省略する。`$nix_shell` は Starship が Nix 環境を検出したときだけ表示される。
+
 ## アプリが設定を書き換えたとき
 
 | 採用する変更 | 操作 |

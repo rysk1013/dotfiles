@@ -238,6 +238,44 @@ test_bash_config() {
   done
 }
 
+test_shell_starship() {
+  local config=.config/starship-bash.toml
+  setup_test
+  fixture dot_config/starship-bash.toml.tmpl
+  fixture dot_config/starship.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+  install_mock bash
+  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  expect_files
+  install_mock starship
+  initialize darwin --prompt
+  expect_files .config/starship.toml
+  remove_mock bash
+  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  expect_files .config/starship.toml
+  install_mock bash
+  expect_files .config/starship.toml "$config"
+  fixture dot_zsh.d/10-eval.zsh
+  fixture dot_bash.d/10-eval.bash
+  install_mock zsh
+  cm apply
+  cm verify
+  grep -F '$nix_shell' "$dest/$config" >/dev/null
+  grep -F '$nodejs' "$dest/$config" >/dev/null
+  grep -F '[palettes.tokyonight]' "$dest/$config" >/dev/null
+  if grep -q '^right_format' "$dest/$config"; then return 1; fi
+  grep -q '^right_format' "$dest/.config/starship.toml"
+  env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
+source "$HOME/.bash.d/10-eval.bash"
+[[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
+/bin/zsh -f -c '
+  [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
+  source "$HOME/.zsh.d/10-eval.zsh"
+  [[ $STARSHIP_CONFIG == "$HOME/.config/starship.toml" ]]
+'
+BASH
+}
+
 test_vscode_detection() {
   local suffix bundle
   setup_test
@@ -495,6 +533,7 @@ main() {
   run_test test_nix_detection
   run_test test_optional_flags
   run_test test_bash_config
+  run_test test_shell_starship
   run_test test_vscode_detection
   run_test test_iterm2_detection
   run_test test_windows_powershell

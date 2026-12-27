@@ -1,0 +1,20 @@
+palette = "tokyonight"
+
+format = """
+[░▒▓](lavender)\
+$shell\
+$nix_shell\
+[](fg:lavender bg:blue)\
+$directory\
+[](fg:blue bg:surface)\
+$git_branch\
+$git_status\
+[](fg:surface)\
+$php\
+$nodejs\
+$golang\
+$lua\
+\n$character
+"""
+
+{{ template "starship/common.toml" . -}}

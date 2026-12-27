@@ -1,5 +1,8 @@
 #### starship ####
-(( $+commands[starship] )) && eval "$(starship init zsh)"
+if (( $+commands[starship] )); then
+  export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+  eval "$(starship init zsh)"
+fi
 
 #### sheldon ####
 (( $+commands[sheldon] )) && eval "$(sheldon source)"
