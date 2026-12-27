@@ -15,7 +15,9 @@
 | `starship` | `dot_config/starship.toml.tmpl` | `~/.config/starship.toml` | `starship` |
 | `wezterm` | `dot_config/wezterm/` | `~/.config/wezterm/` | `wezterm` または `WezTerm.app` |
 | `tmux` | `dot_config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | `tmux` |
-| `bash` | `dot_bashrc` | `~/.bashrc` | `bash` と `useBash = true` |
+| `bash` | `dot_bashrc` | `~/.bashrc` | Mac で `bash` を検出 |
+| `bash` | `dot_bash.d/` | `~/.bash.d/` | Mac で `bash` を検出 |
+| `starship` | `dot_config/starship-bash.toml.tmpl` | `~/.config/starship-bash.toml` | Mac で `bash` と `starship` がある |
 
 Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/common.toml) にある。WezTerm は共通設定、キー割り当て、OS 別の設定をそれぞれ `wezterm.lua`、`keybinds.lua`、`platform.lua` で管理する。
 
@@ -33,7 +35,7 @@ Starship の共通設定は [common.toml](../home/.chezmoitemplates/starship/com
 | `lazy-vim` | `dot_config/lazy-vim/` | `~/.config/lazy-vim/` | `nvim` と `useLazyVim = true` |
 | `vim` | `dot_vimrc` | `~/.vimrc` | `vim` と `useVim = true` |
 
-Bash・Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md#mac-の端末フラグを変更する) 後に配置を確認する。LazyVim は `NVIM_APPNAME=lazy-vim nvim` で起動し、通常版とロックファイルを分ける。[Neovim のキー一覧](nvim/keymaps.md) は配布しない。
+Vim・LazyVim は既定で無効。[端末フラグの変更](editing.md#mac-の端末フラグを変更する) 後に配置を確認する。LazyVim は `NVIM_APPNAME=lazy-vim nvim` で起動し、通常版とロックファイルを分ける。[Neovim のキー一覧](nvim/keymaps.md) は配布しない。
 
 ## Application Support 配下
 

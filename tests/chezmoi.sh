@@ -169,21 +169,19 @@ test_nix_detection() {
 test_optional_flags() {
   local app target
   setup_test
-  fixture dot_bashrc
   fixture dot_vimrc
   fixture dot_config/lazy-vim/init.lua
   fixture dot_config/nvim/lazy-lock.json
-  for app in Bash Vim LazyVim; do
+  for app in Vim LazyVim; do
     initialize darwin --prompt --promptBool "Enable $app configuration=true"
     expect_files
   done
-  install_mock bash vim nvim
+  install_mock vim nvim
   local normal=.config/nvim/lazy-lock.json
   initialize darwin --prompt
   expect_files "$normal"
-  for app in Bash Vim LazyVim; do
+  for app in Vim LazyVim; do
     case "$app" in
-      Bash) target=.bashrc ;;
       Vim) target=.vimrc ;;
       LazyVim) target=.config/lazy-vim/init.lua ;;
     esac
@@ -197,6 +195,98 @@ test_optional_flags() {
     cm apply
     test -f "$dest/$target"
   done
+}
+
+test_bash_config() {
+  local file shell
+  setup_test
+  fixture dot_bashrc
+  fixture_tree dot_bash.d
+  fixture_tree .chezmoitemplates/shell
+  initialize darwin
+  expect_files
+  install_mock bash
+  initialize windows
+  expect_files
+  initialize darwin
+  local files=(.bashrc .bash.d/10-eval.bash .bash.d/20-alias.bash .bash.d/30-editor.bash
+               .bash.d/30-options.bash .bash.d/40-fzf.bash .bash.d/40-yazi.bash)
+  expect_files "${files[@]}"
+  if grep -q useBash config.toml; then return 1; fi
+  # Existing machines may still have the retired flag until the next init.
+  echo 'useBash = false' >> config.toml
+  expect_files "${files[@]}"
+  initialize darwin
+  if grep -q useBash config.toml; then return 1; fi
+  cm apply
+  cm verify
+  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash; do
+    /bin/bash -n "$file"
+  done
+  echo 'order+=a' > "$dest/.bash.d/00-test.bash"
+  echo 'order+=b' > "$dest/.bash.d/90-local.bash"
+  echo 'exit 1' > "$dest/.bash.d/ignored.sh"
+  for shell in /bin/bash "${BASH}"; do
+    env -i HOME="$dest" PATH="$mock_path" "$shell" -c '
+      source "$HOME/.bashrc"
+      [[ -z $order && -z $EDITOR && -z $PROMPT_COMMAND ]]
+    '
+    # Compare PATH at entry to .bashrc, after any system-wide Bash startup files.
+    env -i HOME="$dest" PATH="$mock_path:/usr/bin:/bin" "$shell" --noprofile --norc -ic '
+        expected_path=$PATH
+        PROMPT_COMMAND="echo existing"
+        source "$HOME/.bashrc"
+        [[ $order == ab && $PATH == "$expected_path" &&
+           $EDITOR == nvim && $VISUAL == nvim && -n $FZF_DEFAULT_OPTS &&
+           $HISTSIZE == 10000 && $HISTFILESIZE == 10000 &&
+           ${PROMPT_COMMAND[*]} == *"echo existing"*"history -a"* ]] &&
+        shopt -q histappend && declare -F y && alias ll && ! alias vim 2>/dev/null
+      ' > /dev/null
+  done
+}
+
+test_shell_starship() {
+  local config=.config/starship-bash.toml
+  setup_test
+  fixture dot_config/starship-bash.toml.tmpl
+  fixture dot_config/starship.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+  install_mock bash
+  initialize darwin
+  expect_files
+  install_mock starship
+  initialize windows
+  expect_files .config/starship.toml
+  remove_mock bash
+  initialize darwin
+  expect_files .config/starship.toml
+  install_mock bash
+  expect_files .config/starship.toml "$config"
+  fixture dot_zsh.d/10-eval.zsh
+  fixture dot_bash.d/10-eval.bash
+  install_mock zsh
+  cm apply
+  cm verify
+  grep -F '$nix_shell' "$dest/$config" >/dev/null
+  # Bash uses a space fill before the same modules as Zsh's right prompt.
+  sed -n '/^right_format =/,/^"""/p' "$dest/.config/starship.toml" | grep '^\$' > expected
+  sed -n '/^\$fill/,/^\\n/p' "$dest/$config" | grep '^\$' > actual
+  { printf '%s\n' '$fill\'; cat expected; } | diff -u - actual
+  grep -Fx 'symbol = " "' "$dest/$config" >/dev/null
+  grep -Fx 'palette = "electric_blue"' "$dest/$config" >/dev/null
+  grep -Fx '[palettes.electric_blue]' "$dest/$config" >/dev/null
+  grep -Fx 'palette = "tokyonight"' "$dest/.config/starship.toml" >/dev/null
+  if grep -q '^right_format' "$dest/$config"; then return 1; fi
+  grep -q '^right_format' "$dest/.config/starship.toml"
+  env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
+source "$HOME/.bash.d/10-eval.bash"
+[[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
+/bin/zsh -f -c '
+  [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
+  source "$HOME/.zsh.d/10-eval.zsh"
+  [[ $STARSHIP_CONFIG == "$HOME/.config/starship.toml" ]]
+'
+BASH
 }
 
 test_vscode_detection() {
@@ -381,10 +471,23 @@ test_os_detection() {
 
 # Regression tests
 test_zsh_load_order() {
-  local dir="$dest/.zsh.d"
-  mkdir -p "$dir" "$dest/.local/bin"
-  cp "$root/home/dot_zshrc" "$dest/.zshrc"
-  cp "$root/home/dot_zsh.d/00-path.zsh" "$dir/"
+  local dir="$dest/.zsh.d" item
+  setup_test
+  fixture dot_zshrc
+  fixture dot_zsh.d/00-path.zsh
+  fixture_tree .chezmoitemplates/shell
+  for item in 20-alias 30-editor 40-fzf 40-yazi; do
+    fixture "dot_zsh.d/$item.zsh.tmpl"
+    /bin/bash -n "$source_dir/.chezmoitemplates/shell/${item#*-}"
+  done
+  install_mock zsh
+  initialize darwin
+  cm apply
+  cm verify
+  for item in "$dir"/*.zsh; do
+    /bin/zsh -n "$item"
+  done
+  mkdir -p "$dest/.local/bin"
   cat >> "$dir/00-path.zsh" <<'ZSH'
 if [[ "$PATH" == *"/Visual Studio Code - Insiders.app/Contents/Resources/app/bin"* ]]; then
   echo unexpected-insiders-path
@@ -393,7 +496,6 @@ echo path
 ZSH
   ln -s /usr/bin/true "$dest/.local/bin/chezmoi-test-command"
   echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/10-eval.zsh"
-  cp "$root/home/dot_zsh.d/20-alias.zsh" "$dir/"
   echo 'echo fallback' >> "$dir/20-alias.zsh"
   echo 'echo other' > "$dir/aaa.zsh"
   env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
@@ -407,7 +509,9 @@ ZSH
     [[ $aliases[rm] == "rm -v" && $aliases[rmi] == "rm -iv" &&
        $aliases[rmd] == "rm -riv" && $aliases[la] == "ls -laF" &&
        $aliases[ll] == "ls -l" && $aliases[glo] == "git log --oneline" &&
-       -n $aliases[glt] && -z $aliases[vim] ]]
+       -n $aliases[glt] && -z $aliases[vim] &&
+       $EDITOR == nvim && $VISUAL == nvim && -n $FZF_DEFAULT_COMMAND &&
+       -n $FZF_DEFAULT_OPTS && -n $functions[y] ]]
   ' > /dev/null
   ln -s /usr/bin/true "$dest/.local/bin/nvim"
   env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
@@ -441,6 +545,8 @@ main() {
   run_test test_cli_detection
   run_test test_nix_detection
   run_test test_optional_flags
+  run_test test_bash_config
+  run_test test_shell_starship
   run_test test_vscode_detection
   run_test test_iterm2_detection
   run_test test_windows_powershell

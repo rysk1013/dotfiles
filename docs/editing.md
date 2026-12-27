@@ -37,9 +37,25 @@ chezmoi verify "$HOME/.config/wezterm/wezterm.lua"
 | `60` | Zsh プラグイン | `60-zsh-autosuggestions.zsh` |
 | `90` | 端末固有の設定用に予約 | `90-local.zsh` |
 
+Zsh と Bash で共有する処理は [home/.chezmoitemplates/shell/](../home/.chezmoitemplates/shell/) の `alias`、`editor`、`fzf`、`yazi` を直接編集する。シェル固有の処理は `NN-設定名.zsh.tmpl` に置く。例えば [20-alias.zsh.tmpl](../home/dot_zsh.d/20-alias.zsh.tmpl) は zsh-abbr の判定と `shell/alias` の参照を含む。chezmoi が展開すると配置先は `~/.zsh.d/20-alias.zsh` になる。
+
 端末固有の設定はホーム側の `~/.zsh.d/` に置く。番号のない既存のローカル設定も引き続き読み込まれる。
 
 現在は `00-path.zsh` で PATH を設定し、`10-eval.zsh` で Sheldon などを初期化する。その後、`20-alias.zsh` で zsh-abbr が使えない場合だけ alias を定義する。
+
+## Bash の設定を追加する
+
+Mac では `bash` があれば自動で配布対象になる。旧設定の `useBash = false` が残っていても対象になる。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
+
+[.bashrc](../home/dot_bashrc) は対話シェルでだけ `~/.bash.d/*.bash` を名前順に読み込む。[管理元](../home/dot_bash.d/) は Zsh と同じ番号を使い、共通部分を参照するファイルには `.bash.tmpl` を付ける。配布後の拡張子は `.bash` になる。端末固有の設定は `~/.bash.d/90-local.bash` に置ける。
+
+`10-eval.bash` は Starship があれば初期化する。`30-options.bash` は履歴と補完を設定する。通常の Bash と `nix develop` の両方で起動元の PATH を維持するため、Homebrew やバージョン管理ツールのパスを先頭に追加しない。
+
+## Starship のレイアウトを変更する
+
+Zsh と PowerShell は [starship.toml.tmpl](../home/dot_config/starship.toml.tmpl)、Bash は [starship-bash.toml.tmpl](../home/dot_config/starship-bash.toml.tmpl) を編集する。Zsh と Bash はそれぞれの `10-eval` で `STARSHIP_CONFIG` を指定する。Zsh は `right_format`、Bash は空白で埋める `$fill` を使い、言語バージョンと時計を右端に表示する。`$nix_shell` は Starship が Nix 環境を検出したときだけ表示される。
+
+Bash の配色は `starship-bash.toml.tmpl` の `[palettes.electric_blue]` で変更する。共通モジュールが参照する `lavender` はシェルと Nix、`blue` はディレクトリ、`surface` は Git の背景色に対応する。Zsh と PowerShell は引き続き `tokyonight` を使う。
 
 ## アプリが設定を書き換えたとき
 
@@ -81,7 +97,7 @@ Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイ
 
 ## Mac の端末フラグを変更する
 
-`chezmoi edit-config` で端末側の `[data]` にある `useBash`、`useVim`、`useLazyVim` のうち必要な値だけを変更する。回答は次回の初期化でも再利用される。
+`chezmoi edit-config` で端末側の `[data]` にある `useVim`、`useLazyVim` のうち必要な値だけを変更する。回答は次回の初期化でも再利用される。
 
 ```sh
 chezmoi managed

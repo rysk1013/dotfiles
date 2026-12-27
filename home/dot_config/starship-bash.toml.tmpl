@@ -1,0 +1,42 @@
+palette = "electric_blue"
+
+format = """
+[░▒▓](lavender)\
+$shell\
+$nix_shell\
+[](fg:lavender bg:blue)\
+$directory\
+[](fg:blue bg:surface)\
+$git_branch\
+$git_status\
+[](fg:surface)\
+$fill\
+$php\
+$nodejs\
+$golang\
+$lua\
+$time\
+\n$character
+"""
+
+[fill]
+symbol = " "
+
+# 共通モジュールの色名に、Bash 用の配色を割り当てる。
+[palettes.electric_blue]
+# シェル・Nix
+lavender = "#DFFF00"
+black = "#202020"
+# ディレクトリ
+blue = "#2563EB"
+white = "#FFFFFF"
+# Git
+surface = "#1E3A8A"
+steel = "#9CFFD3"
+# 言語・時計・プロンプト
+yellow = "#DFFF00"
+cyan = "#00DFFF"
+green = "#00D700"
+red = "#FF0000"
+
+{{ template "starship/common.toml" . -}}

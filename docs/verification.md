@@ -8,13 +8,15 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 /bin/bash tests/chezmoi.sh
 ```
 
-[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。12個の PASS が表示され、終了コードが 0 なら成功。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
+[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。14個の PASS が表示され、終了コードが 0 なら成功。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
 
 | 対象 | 自動で確認すること |
 |---|---|
 | tmux | 未導入時の除外、導入後の配置、再適用時の管理外ファイル保持、削除後のローカル変更の保持 |
 | Nix | Mac で `nix` を検出した場合だけ `nix.conf` を配置し、同じディレクトリの別ファイルや Windows への配置を除外する |
-| Bash・Vim・LazyVim | 初期値、アプリとフラグの組み合わせ、再初期化での回答保持、無効化後のファイル保持、通常版 Neovim との分離 |
+| Vim・LazyVim | 初期値、アプリとフラグの組み合わせ、再初期化での回答保持、無効化後のファイル保持、通常版 Neovim との分離 |
+| Bash | Mac での自動検出、旧 useBash の無視、Windows での除外、一時ホームでの対話時の読み込み順、共通設定、履歴と既存フックの共存、PATH の維持、非対話時の読み飛ばしを確認する |
+| Starship | Bash 用設定の配布条件、Nix の表示設定、言語と時計の並びが Zsh と一致すること、Bash から Zsh への設定の切り替え |
 | iTerm2 | 未導入時の除外、アプリ検出、JSON の一致、管理外プロファイルとアプリ削除後の設定保持 |
 | VS Code | 通常版と Insiders を個別に検出し、Insiders 内の `code` が PATH にあっても通常版の設定を誤って配置しない |
 | PowerShell 7 | Windows で pwsh.exe がある場合だけ配置し、local.ps1、.bak、アンインストール後の設定を保持 |
@@ -36,7 +38,7 @@ Windows は Mac 上でテンプレートの OS 判定を模擬する。実際の
 | 対象 | 確認する操作と期待結果 |
 |---|---|
 | [Mac の Nix](nix.md) | 新しい Zsh で `nix config show experimental-features` に `nix-command` と `flakes` が含まれ、`nix store info` が成功する |
-| Bash・Vim | 有効時に `chezmoi source-path ~/.bashrc` または `chezmoi source-path ~/.vimrc` が該当する管理元を指し、起動時に設定が読み込まれる |
+| Bash・Vim | Mac で Bash を検出した場合、または Vim を有効にした場合に `chezmoi source-path ~/.bashrc` または `chezmoi source-path ~/.vimrc` が該当する管理元を指し、起動時に設定が読み込まれる |
 | Mac の Neovim・LazyVim | 通常起動と `NVIM_APPNAME=lazy-vim nvim` で設定を区別する。プラグイン更新時は該当する lazy-lock.json だけを[取り込み](editing.md)、他方やローカルファイルに変更がないことを確認する |
 | Windows の Neovim | stdpath("config") と配置先の一致、行番号、jj、テーマ、プラグインの起動エラー、lazy-lock.json の差分を確認する |
 | Windows の Yazi | ダーク時の Tokyo Night、隠しファイル、g → d で dotfiles への移動、! で PowerShell 7 が開くことを確認する |

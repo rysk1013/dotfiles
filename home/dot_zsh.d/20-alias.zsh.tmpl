@@ -1,0 +1,4 @@
+# zsh-abbr が使えない環境向けの最小限の設定
+(( $+functions[abbr] )) && return 0
+
+{{ template "shell/alias" . -}}

@@ -64,6 +64,14 @@
 {{ end }}
 
 # Shell
+{{ if $hasBash }}
+!.bashrc
+!.bash.d/
+!.bash.d/**
+{{ if $hasStarship }}
+!.config/starship-bash.toml
+{{ end }}
+{{ end }}
 {{ if $hasZsh }}
 !.zshrc
 !.zsh.d/
@@ -150,9 +158,6 @@
 {{ end }}
 
 # Optional
-{{ if and (get . "useBash") $hasBash }}
-!.bashrc
-{{ end }}
 {{ if and (get . "useVim") $hasVim }}
 !.vimrc
 {{ end }}
