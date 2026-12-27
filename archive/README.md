@@ -7,6 +7,7 @@
 
 | アーカイブ | 退役日 | 内容 | 理由 | 現行設定 |
 | --- | --- | --- | --- | --- |
+| [retired/2026-12-27-bashrc/.bashrc](retired/2026-12-27-bashrc/.bashrc) | 2026-12-27 | 分割前の Bash 設定（`07cb808`） | Windows の Git Bash で再利用する場合に備えて保管 | `home/dot_bashrc` |
 | `retired/2026-07-26-old-cleanup/` | 2026-07-26 | 各ディレクトリの `old/`、旧Neovim・Sheldon・Starship設定 | 古い設定の一括整理 | 各ツールの通常ディレクトリ |
 
 ## 運用ルール
