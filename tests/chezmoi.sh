@@ -231,8 +231,8 @@ test_bash_config() {
       source "$HOME/.bashrc"
       [[ -z $order && -z $EDITOR && -z $PROMPT_COMMAND ]]
     '
-    # Compare PATH at entry to .bashrc, after any system-wide Bash startup files.
-    env -i HOME="$dest" PATH="$mock_path:/usr/bin:/bin" "$shell" --noprofile --norc -ic '
+    # Keep system-installed nvim and starship out of the fallback test.
+    env -i HOME="$dest" PATH="$mock_path" "$shell" --noprofile --norc -ic '
         expected_path=$PATH
         PROMPT_COMMAND="echo existing"
         source "$HOME/.bashrc"
