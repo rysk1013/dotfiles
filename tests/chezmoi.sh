@@ -169,21 +169,19 @@ test_nix_detection() {
 test_optional_flags() {
   local app target
   setup_test
-  fixture dot_bashrc
   fixture dot_vimrc
   fixture dot_config/lazy-vim/init.lua
   fixture dot_config/nvim/lazy-lock.json
-  for app in Bash Vim LazyVim; do
+  for app in Vim LazyVim; do
     initialize darwin --prompt --promptBool "Enable $app configuration=true"
     expect_files
   done
-  install_mock bash vim nvim
+  install_mock vim nvim
   local normal=.config/nvim/lazy-lock.json
   initialize darwin --prompt
   expect_files "$normal"
-  for app in Bash Vim LazyVim; do
+  for app in Vim LazyVim; do
     case "$app" in
-      Bash) target=.bashrc ;;
       Vim) target=.vimrc ;;
       LazyVim) target=.config/lazy-vim/init.lua ;;
     esac
@@ -205,12 +203,21 @@ test_bash_config() {
   fixture dot_bashrc
   fixture_tree dot_bash.d
   fixture_tree .chezmoitemplates/shell
-  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  initialize darwin
   expect_files
   install_mock bash
-  initialize darwin --prompt
+  initialize windows
   expect_files
-  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  initialize darwin
+  local files=(.bashrc .bash.d/10-eval.bash .bash.d/20-alias.bash .bash.d/30-editor.bash
+               .bash.d/30-options.bash .bash.d/40-fzf.bash .bash.d/40-yazi.bash)
+  expect_files "${files[@]}"
+  if grep -q useBash config.toml; then return 1; fi
+  # Existing machines may still have the retired flag until the next init.
+  echo 'useBash = false' >> config.toml
+  expect_files "${files[@]}"
+  initialize darwin
+  if grep -q useBash config.toml; then return 1; fi
   cm apply
   cm verify
   for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash; do
@@ -245,13 +252,13 @@ test_shell_starship() {
   fixture dot_config/starship.toml.tmpl
   fixture .chezmoitemplates/starship/common.toml
   install_mock bash
-  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  initialize darwin
   expect_files
   install_mock starship
-  initialize darwin --prompt
+  initialize windows
   expect_files .config/starship.toml
   remove_mock bash
-  initialize darwin --prompt --promptBool 'Enable Bash configuration=true'
+  initialize darwin
   expect_files .config/starship.toml
   install_mock bash
   expect_files .config/starship.toml "$config"
