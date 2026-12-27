@@ -23,6 +23,19 @@ Neovim、Yazi、Starship、Sheldon も使う場合は Ubuntu 内に個別に導�
 
 Linux 用の一括導入スクリプトはない。追加後は新しいシェルで `chezmoi managed --include=files` と `chezmoi apply -nv` を再確認する。
 
+### Neovim の初回起動前に
+
+プラグインのビルド用に C コンパイラと make を用意する。[Mason の設定](../home/dot_config/nvim/lua/plugins/mason.lua) は [言語サーバー一覧](../home/dot_config/nvim/lua/config/lsp_servers.lua) を自動で導入する。Ubuntu では次の依存関係を確認する。
+
+| 用途 | 用意するもの |
+|---|---|
+| プラグインの取得・ビルド | Git、curl、unzip、build-essential |
+| Bash・TypeScript・ESLint・PHP の言語サーバー | Node.js と npm |
+| gopls | Go |
+| basedpyright | Python 3 と python3-venv |
+
+初回起動時に導入エラーが出たら、`:MasonLog` で失敗したコマンドを確認する。依存関係を追加後、新しいシェルから Neovim を起動し、`:Mason` で導入結果を確認する。
+
 ## Mac のパッケージ導入
 
 パッケージの導入は任意。設定の適用とは別に実行する。[Brewfile](../packages/mac/Brewfile) には CLI、GUI アプリ、Mac App Store のアプリが含まれる。

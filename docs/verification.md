@@ -2,7 +2,7 @@
 
 ## 配置ルールの自動テスト
 
-Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
+Mac または Ubuntu で Git、chezmoi、Bash、Zsh を用意し、リポジトリ直下で実行する。
 
 ```sh
 /bin/bash tests/chezmoi.sh
@@ -29,7 +29,7 @@ Mac で Git と chezmoi を用意し、リポジトリ直下で実行する。
 | Zsh | 一時ホームで `00-path.zsh` → `10-eval.zsh` → `20-alias.zsh` → その他の順に各設定を一度ずつ読み込み、zsh-abbr の有無で alias が切り替わること |
 | Neovim の改行 | `lazy-lock.json` に Git 属性 `text eol=lf` が適用され、ファイルに CR が含まれないこと |
 
-Windows・Linux・WSL の自動テストは Mac 上で OS 判定とコマンドの有無を模擬する。WSL は `WSL_DISTRO_NAME` を設定する。実機での権限、アプリの起動、クリップボード連携は別途確認する。
+自動テストでは OS 判定とコマンドの有無を模擬する。WSL は `WSL_DISTRO_NAME` を設定する。実機での権限、アプリの起動、クリップボード連携は別途確認する。
 
 ## Ubuntu と WSL2 の確認
 
