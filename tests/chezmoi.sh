@@ -245,6 +245,27 @@ test_bash_config() {
   done
 }
 
+test_starship_templates() {
+  local os name
+  setup_test
+  fixture dot_config/starship.toml.tmpl
+  fixture dot_config/starship-bash.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+  for os in darwin windows linux; do
+    initialize "$os"
+    for name in starship starship-bash; do
+      if [[ $os == windows && $name == starship-bash ]]; then continue; fi
+      cm execute-template --file "$source_dir/dot_config/$name.toml.tmpl" > "$os-$name.toml"
+      # Parse the rendered TOML with chezmoi, without requiring Starship.
+      cp "$os-$name.toml" "$source_dir/rendered.toml"
+      cm execute-template '{{ (include "rendered.toml" | fromToml).format }}' > prompt
+      grep -Fq '$character' prompt
+    done
+  done
+  diff -u darwin-starship.toml linux-starship.toml
+  diff -u darwin-starship-bash.toml linux-starship-bash.toml
+}
+
 test_shell_starship() {
   local config=.config/starship-bash.toml
   setup_test
@@ -580,6 +601,7 @@ main() {
   run_test test_nix_detection
   run_test test_optional_flags
   run_test test_bash_config
+  run_test test_starship_templates
   run_test test_shell_starship
   run_test test_vscode_detection
   run_test test_iterm2_detection
