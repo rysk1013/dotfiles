@@ -44,7 +44,7 @@ Set-Location -LiteralPath "$HOME/Workspace/dotfiles"
 chezmoi init --source "$PWD"
 ```
 
-Mac では `bash` を検出すると Bash 設定が自動で配布対象になる。初回に選択するのは Vim と LazyVim のみで、どちらも既定で無効。[後から変更できる](docs/editing.md#mac-の端末フラグを変更する)。
+Mac の Vim・LazyVim は既定で無効。[後から変更できる](docs/editing.md#mac-の端末フラグを変更する)。
 
 ## 設定の適用
 
