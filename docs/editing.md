@@ -45,7 +45,7 @@ Zsh と Bash で共有する処理は [home/.chezmoitemplates/shell/](../home/.c
 
 ## Bash の設定を追加する
 
-Mac では `bash` があれば自動で配布対象になる。旧設定の `useBash = false` が残っていても対象になる。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
+Mac・Linux・WSL では `bash` があれば自動で配布対象になる。旧設定の `useBash = false` が残っていても対象になる。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
 
 [.bashrc](../home/dot_bashrc) は対話シェルでだけ `~/.bash.d/*.bash` を名前順に読み込む。[管理元](../home/dot_bash.d/) は Zsh と同じ番号を使い、共通部分を参照するファイルには `.bash.tmpl` を付ける。配布後の拡張子は `.bash` になる。端末固有の設定は `~/.bash.d/90-local.bash` に置ける。
 
@@ -68,9 +68,9 @@ Bash の配色は `starship-bash.toml.tmpl` の `[palettes.electric_blue]` で�
 
 ### Neovim のプラグインを Mac でまとめて更新する
 
-通常版の `lazy-lock.json` は Git と chezmoi で管理する。Mac で更新して動作を確認し、採用したバージョンを Windows に共有する。更新通知のたびにコミットする必要はない。
+通常版の `lazy-lock.json` は Git と chezmoi で管理する。Mac で更新して動作を確認し、採用したバージョンを Windows・Linux・WSL に共有する。更新通知のたびにコミットする必要はない。
 
-Neovim は両 OS とも `home/dot_config/nvim/` を編集する。Windows の `home/AppData/Local/nvim/` には同じ相対パスに `.tmpl` を付けた参照だけを置く。例えば `init.lua.tmpl` は `{{- include "dot_config/nvim/init.lua" -}}` の1行。ファイルを追加・移動・削除するときは対応するテンプレートも更新し、`tests/chezmoi.sh` で両者の一致を検証する。
+Neovim は各環境とも `home/dot_config/nvim/` を編集する。Windows の `home/AppData/Local/nvim/` には同じ相対パスに `.tmpl` を付けた参照だけを置く。例えば `init.lua.tmpl` は `{{- include "dot_config/nvim/init.lua" -}}` の1行。ファイルを追加・移動・削除するときは対応するテンプレートも更新し、`tests/chezmoi.sh` で両者の一致を検証する。
 
 Windows で lazy-lock.json が更新された場合は対象ファイルの差分を確認し、採用する変更を Mac 側で共通の管理元に反映する。Windows 用テンプレートに re-add は行わない。
 
@@ -91,11 +91,17 @@ chezmoi verify "$lock"
 
 ### その他のアプリ
 
-Yazi は両 OS とも `home/dot_config/yazi/` で編集する。追加・削除時には `home/AppData/Roaming/yazi/config/` の対応する `.tmpl` も更新する。Windows の `keymap.toml.tmpl` で `!` のシェルだけを変更する。Windows の出力を re-add せず、共通設定と Windows 固有の変換を分けて維持する。
+Yazi は各環境とも `home/dot_config/yazi/` で編集する。追加・削除時には `home/AppData/Roaming/yazi/config/` の対応する `.tmpl` も更新する。Windows の `keymap.toml.tmpl` で `!` のシェルだけを変更する。Windows の出力を re-add せず、共通設定と Windows 固有の変換を分けて維持する。
 
-Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイルごとに選ぶ。引数なしの `re-add` やディレクトリ全体の `add` は避ける。VS Code Insiders と Starship はテンプレートを使用している。
+Zed、VS Code、zsh-abbr、Yazi の更新でも、取り込む設定をファイルごとに選ぶ。引数なしの `re-add` やディレクトリ全体の `add` は避ける。VS Code Insiders、zsh-abbr、Starship はテンプレートを使用している。
 
-## Mac の端末フラグを変更する
+## 端末フラグを変更する
+
+[初期化テンプレート](../home/.chezmoi.toml.tmpl) が OS を判定する。`isUnix` は Mac・Linux・WSL、`isLinux` は Linux・WSL で有効になる。従来の Mac・Windows 設定はそのまま使える。
+
+Linux 対応前に初期化した Ubuntu・WSL で配置対象が空の場合は、`chezmoi source-path` で管理元を確認する。端末の chezmoi 設定を退避し、リポジトリ直下で `chezmoi init --source "$PWD"` を再実行する。`chezmoi execute-template '{{ .isLinux }} {{ .isUnix }}'` で `isLinux` と `isUnix` が両方とも `true` か確認する。端末固有の値は退避した設定と照合する。
+
+### Vim・LazyVim（Mac・Linux・WSL）
 
 `chezmoi edit-config` で端末側の `[data]` にある `useVim`、`useLazyVim` のうち必要な値だけを変更する。回答は次回の初期化でも再利用される。
 

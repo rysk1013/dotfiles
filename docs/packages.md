@@ -1,6 +1,27 @@
-# Homebrew と Scoop のパッケージ管理
+# パッケージ管理
 
 コマンドはリポジトリ直下で実行する。
+
+## Ubuntu と WSL2
+
+Ubuntu 内で未導入のものだけを追加する。Git と chezmoi があれば初期化できる。
+
+```sh
+sudo apt update
+sudo apt install git
+```
+
+[chezmoi の公式手順](https://www.chezmoi.io/install/) で Linux 版を導入する。`~/.local/bin` に入れた場合は、初期化前に `export PATH="$HOME/.local/bin:$PATH"` を実行する。`command -v chezmoi` と `chezmoi --version` で導入先と起動を確認する。
+
+追加する CLI の例を示す。必要なものだけを選ぶ。
+
+```sh
+sudo apt install zsh tmux ripgrep
+```
+
+Neovim、Yazi、Starship、Sheldon も使う場合は Ubuntu 内に個別に導入する。Neovim の初回起動時にはプラグイン取得のためネットワーク接続が必要になる。WSL 内で `command -v nvim` と `command -v yazi` を実行し、Linux 版を参照することを確認する。
+
+Linux 用の一括導入スクリプトはない。追加後は新しいシェルで `chezmoi managed --include=files` と `chezmoi apply -nv` を再確認する。
 
 ## Mac のパッケージ導入
 

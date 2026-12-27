@@ -1,6 +1,6 @@
 # dotfiles
 
-Mac と Windows の設定を [chezmoi](https://www.chezmoi.io/) で管理する。[home/](home/) を管理元とし、[検出したアプリ](docs/targets.md)の設定だけを配置する。
+Mac・Windows の設定と Linux・WSL の CLI 設定を [chezmoi](https://www.chezmoi.io/) で管理する。[home/](home/) を管理元とし、[検出したアプリ](docs/targets.md)の設定だけを配置する。
 
 [設定の編集](docs/editing.md) · [別の端末で更新を受け取る](docs/editing.md#別の端末で更新を受け取る) · [動作確認](docs/verification.md) · [復旧](docs/recovery.md)
 
@@ -36,7 +36,16 @@ git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
 Set-Location -LiteralPath "$HOME/Workspace/dotfiles"
 ```
 
-### 初期化（両 OS 共通）
+### Linux・WSL2（Ubuntu）
+
+Ubuntu のシェルで [Git と Linux 版 chezmoi](docs/packages.md#ubuntu-と-wsl2) を用意する。WSL2 では Windows 側とは別に、ディストリビューション内のホームに clone する。Windows の PowerShell、WezTerm、Neovim、Yazi は引き続き Windows 側で管理する。
+
+```sh
+git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
+cd "$HOME/Workspace/dotfiles"
+```
+
+### 初期化（全環境共通）
 
 `.chezmoiroot` と `home/` があるリポジトリ直下で、chezmoi が未初期化の場合だけ実行する。
 
@@ -44,11 +53,13 @@ Set-Location -LiteralPath "$HOME/Workspace/dotfiles"
 chezmoi init --source "$PWD"
 ```
 
-Mac の Vim・LazyVim は既定で無効。[後から変更できる](docs/editing.md#mac-の端末フラグを変更する)。
+Mac・Linux・WSL の Vim・LazyVim は既定で無効。[後から変更できる](docs/editing.md#端末フラグを変更する)。
 
 ## 設定の適用
 
-**Mac で Nix を使用中の場合**、`nix` を検出すると chezmoi は `~/.config/nix/nix.conf` 全体を管理する。既存の設定は自動で統合されないため、初回適用前にファイルを退避し、[管理元](home/dot_config/nix/nix.conf)との差分を確認する。
+**Ubuntu・WSL2 では** Bash があると既存の `~/.bashrc` も配置対象になる。初回適用前に [退避と復旧の手順](docs/recovery.md#ubuntu-と-wsl2-の初回適用) を確認する。Linux 対応前に初期化済みの場合は [端末フラグ](docs/editing.md#端末フラグを変更する) も確認する。
+
+**Mac・Linux・WSL で Nix を使用中の場合**、`nix` を検出すると chezmoi は `~/.config/nix/nix.conf` 全体を管理する。既存の設定は自動で統合されないため、初回適用前にファイルを退避し、[管理元](home/dot_config/nix/nix.conf)との差分を確認する。
 
 **Windows では先に `$PROFILE` を確認する。** 既存のプロファイルは [PowerShell 7 の移行手順](docs/targets.md#powershell-7) に沿ってバックアップし、端末固有の設定を `local.ps1` に分離する。
 
@@ -67,6 +78,8 @@ chezmoi status
 ```
 
 `verify` が成功し、`status` に差分がなければ[各アプリの動作](docs/verification.md#変更したアプリの手動確認)を確認する。
+
+Ubuntu・WSL2 では [実環境の確認手順](docs/verification.md#ubuntu-と-wsl2-の確認) も実施する。
 
 ## パッケージの一括導入（任意）
 
