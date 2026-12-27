@@ -266,7 +266,9 @@ test_shell_starship() {
   sed -n '/^\$fill/,/^\\n/p' "$dest/$config" | grep '^\$' > actual
   { printf '%s\n' '$fill\'; cat expected; } | diff -u - actual
   grep -Fx 'symbol = " "' "$dest/$config" >/dev/null
-  grep -F '[palettes.tokyonight]' "$dest/$config" >/dev/null
+  grep -Fx 'palette = "electric_blue"' "$dest/$config" >/dev/null
+  grep -Fx '[palettes.electric_blue]' "$dest/$config" >/dev/null
+  grep -Fx 'palette = "tokyonight"' "$dest/.config/starship.toml" >/dev/null
   if grep -q '^right_format' "$dest/$config"; then return 1; fi
   grep -q '^right_format' "$dest/.config/starship.toml"
   env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
