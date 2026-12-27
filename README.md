@@ -18,6 +18,8 @@ git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
 cd "$HOME/Workspace/dotfiles"
 ```
 
+Mac で Nix を使う場合は、設定の適用後に新しい Zsh を開き、[Nix の初期設定と開発環境の使い方](docs/nix.md)を確認する。Nix の導入は任意。
+
 ### Windows（PowerShell 7・Scoop）
 
 通常権限の PowerShell で [Scoop](https://scoop.sh/) をインストールする。Git（`git`）と PowerShell 7（`pwsh`）のうち、未導入のものだけを指定する。
@@ -45,6 +47,8 @@ chezmoi init --source "$PWD"
 Mac の Bash・Vim・LazyVim は既定で無効。[後から変更できる](docs/editing.md#mac-の端末フラグを変更する)。
 
 ## 設定の適用
+
+**Mac で Nix を使用中の場合**、`nix` を検出すると chezmoi は `~/.config/nix/nix.conf` 全体を管理する。既存の設定は自動で統合されないため、初回適用前にファイルを退避し、[管理元](home/dot_config/nix/nix.conf)との差分を確認する。
 
 **Windows では先に `$PROFILE` を確認する。** 既存のプロファイルは [PowerShell 7 の移行手順](docs/targets.md#powershell-7) に沿ってバックアップし、端末固有の設定を `local.ps1` に分離する。
 

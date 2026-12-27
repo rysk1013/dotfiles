@@ -33,6 +33,7 @@
 {{ $hasBottom := lookPath "btm" }}
 {{ $hasHerdr := lookPath "herdr" }}
 {{ $hasLeaf := lookPath "leaf" }}
+{{ $hasNix := lookPath "nix" }}
 {{ $hasTmux := lookPath "tmux" }}
 {{ $hasBash := lookPath "bash" }}
 {{ $hasVim := lookPath "vim" }}
@@ -94,6 +95,11 @@
 !.config/
 !.config/leaf/
 !.config/leaf/**
+{{ end }}
+{{ if $hasNix }}
+!.config/
+!.config/nix/
+!.config/nix/nix.conf
 {{ end }}
 {{ if $hasTmux }}
 !.config/

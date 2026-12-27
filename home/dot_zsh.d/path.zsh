@@ -1,5 +1,11 @@
 typeset -U PATH path
 
+#### Nix ####
+# 通常のシェルでは Homebrew を優先するため、先に Nix を初期化する。
+if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+  source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+fi
+
 #### homebrew ####
 export PATH="/opt/homebrew/bin:$PATH"
 
