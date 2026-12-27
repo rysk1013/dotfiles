@@ -141,6 +141,31 @@ test_cli_detection() {
   grep -qx custom "$tmux_dir/tmux.conf"
 }
 
+test_nix_detection() {
+  setup_test
+  fixture dot_config/nix/nix.conf
+  touch "$source_dir/dot_config/nix/other.conf"
+
+  initialize windows
+  expect_files
+  install_mock nix
+  expect_files
+  cm apply
+  test ! -e "$dest/.config/nix"
+
+  remove_mock nix
+  initialize darwin
+  expect_files
+  cm apply
+  test ! -e "$dest/.config/nix"
+  install_mock nix
+  expect_files .config/nix/nix.conf
+  cm apply
+  cm verify
+  cmp "$source_dir/dot_config/nix/nix.conf" "$dest/.config/nix/nix.conf"
+  test ! -e "$dest/.config/nix/other.conf"
+}
+
 test_optional_flags() {
   local app target
   setup_test
@@ -387,6 +412,7 @@ test_neovim_lf() {
 
 main() {
   run_test test_cli_detection
+  run_test test_nix_detection
   run_test test_optional_flags
   run_test test_vscode_detection
   run_test test_iterm2_detection
