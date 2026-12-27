@@ -61,7 +61,7 @@ remove_mock() {
 }
 
 cm() {
-  env -i HOME="$dest" PATH="$mock_path" "$chezmoi" \
+  env -i HOME="$dest" PATH="$mock_path" WSL_DISTRO_NAME="${wsl_distro:-}" "$chezmoi" \
     --config "$base/config.toml" --destination "$dest" \
     --cache "$base/cache" --persistent-state "$base/state" \
     --override-data "{\"chezmoi\":{\"os\":\"$system\"}}" "$@" </dev/null
@@ -487,7 +487,93 @@ test_os_detection() {
   diff -r "$source_dir/dot_config/yazi" "$dest/.config/yazi"
 
   initialize linux
+  {
+    printf '%s\n' .config/starship.toml .zshrc
+    expected_tree dot_config/yazi .config/yazi
+  } | expect_managed
+
+  initialize freebsd
   expect_files
+}
+
+test_existing_configs() {
+  local os
+  setup_common
+  fixture dot_zshrc
+  install_mock zsh
+  for os in darwin windows; do
+    initialize "$os"
+    cm managed --include=files > before
+    cm cat "$dest/.config/starship.toml" > before.toml
+    sed '/^isUnix =/d; /^isLinux =/d' config.toml > legacy
+    mv legacy config.toml
+    cm managed --include=files > after
+    cm cat "$dest/.config/starship.toml" > after.toml
+    diff -u before after
+    diff -u before.toml after.toml
+  done
+}
+
+test_linux_cli() {
+  setup_test
+  fixture dot_bashrc
+  fixture dot_bash.d/10-eval.bash
+  fixture dot_zshrc
+  fixture dot_zsh.d/10-eval.zsh
+  fixture dot_vimrc
+  fixture dot_config/lazy-vim/init.lua
+  fixture dot_config/nvim/init.lua
+  fixture dot_config/yazi/yazi.toml
+  fixture dot_config/sheldon/plugins.toml
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  fixture dot_config/bottom/bottom.toml
+  fixture dot_config/herdr/config.toml
+  fixture dot_config/leaf/config.toml
+  fixture dot_config/nix/nix.conf
+  fixture dot_config/tmux/tmux.conf
+  fixture dot_config/starship.toml.tmpl
+  fixture dot_config/starship-bash.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+  initialize linux
+  grep -qx 'isLinux = true' config.toml
+  grep -qx 'isUnix = true' config.toml
+  expect_files
+  install_mock bash sheldon vim
+  expect_files .bashrc .bash.d/10-eval.bash
+  install_mock zsh starship nvim yazi btm herdr leaf nix tmux
+  expect_files .bashrc .bash.d/10-eval.bash .zshrc .zsh.d/10-eval.zsh \
+    .config/{starship,starship-bash}.toml .config/{nvim/init.lua,yazi/yazi.toml} \
+    .config/{sheldon/plugins.toml,zsh-abbr/user-abbreviations,bottom/bottom.toml} \
+    .config/{herdr/config.toml,leaf/config.toml,nix/nix.conf,tmux/tmux.conf}
+  cm apply
+  cm verify
+  cm apply -nv > pending
+  test ! -s pending
+  initialize linux --prompt --promptBool 'Enable Vim configuration=true' \
+    --promptBool 'Enable LazyVim configuration=true'
+  cm managed --include=files > enabled
+  grep -Fxq .vimrc enabled
+  grep -Fxq .config/lazy-vim/init.lua enabled
+}
+
+test_wsl_deployment() {
+  local wsl_distro=Ubuntu
+  setup_common
+  fixture "$profile"
+  fixture "$support/private_Code/User/settings.json"
+  fixture "$support/com.mitchellh.ghostty/config.ghostty"
+  fixture dot_config/zed/private_settings.json
+  fixture "$win_nvim/init.lua.tmpl"
+  fixture "$win_yazi/yazi.toml.tmpl"
+  fixture dot_config/nvim/init.lua
+  fixture dot_config/yazi/yazi.toml
+  install_mock code pwsh.exe zed ghostty nvim.exe yazi.exe
+  initialize linux
+  expect_files .config/starship.toml
+  install_mock nvim yazi
+  expect_files .config/starship.toml .config/nvim/init.lua .config/yazi/yazi.toml
+  cm apply
+  cm verify
 }
 
 # Regression tests
@@ -499,11 +585,7 @@ test_zsh_platforms() {
   install_mock zsh sheldon
   for os in darwin linux; do
     initialize "$os"
-    if [[ $os == darwin ]]; then
-      cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
-    else
-      cm execute-template --file "$source_dir/$template" > "$os.abbr"
-    fi
+    cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
     grep -Fq 'table {{.Names}}\t{{.Image}}' "$os.abbr"
     /bin/zsh -n "$os.abbr"
     env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
@@ -610,6 +692,9 @@ main() {
   run_test test_windows_yazi
   run_test test_windows_deployment
   run_test test_os_detection
+  run_test test_existing_configs
+  run_test test_linux_cli
+  run_test test_wsl_deployment
   run_test test_zsh_platforms
   run_test test_zsh_load_order
   run_test test_neovim_lf

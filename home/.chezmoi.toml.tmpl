@@ -1,8 +1,10 @@
 {{- $isMac := eq .chezmoi.os "darwin" -}}
 {{- $isWindows := eq .chezmoi.os "windows" -}}
+{{- $isLinux := eq .chezmoi.os "linux" -}}
+{{- $isUnix := or $isMac $isLinux -}}
 {{- $useVim := false -}}
 {{- $useLazyVim := false -}}
-{{- if $isMac -}}
+{{- if $isUnix -}}
 {{-   $useVim = promptBoolOnce . "useVim" "Enable Vim configuration" false -}}
 {{-   $useLazyVim = promptBoolOnce . "useLazyVim" "Enable LazyVim configuration" false -}}
 {{- end -}}
@@ -12,5 +14,7 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
 [data]
 isMac = {{ $isMac }}
 isWindows = {{ $isWindows }}
+isLinux = {{ $isLinux }}
+isUnix = {{ $isUnix }}
 useVim = {{ $useVim }}
 useLazyVim = {{ $useLazyVim }}
