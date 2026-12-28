@@ -2,7 +2,7 @@
 
 Mac・Windows の設定と Linux・WSL の CLI 設定を [chezmoi](https://www.chezmoi.io/) で管理する。[home/](home/) を管理元とし、[検出したアプリ](docs/targets.md)の設定だけを配置する。
 
-[設定の編集](docs/editing.md) · [別の端末で更新を受け取る](docs/editing.md#別の端末で更新を受け取る) · [動作確認](docs/verification.md) · [復旧](docs/recovery.md)
+[開発ワークフロー](docs/workflow.md) · [設定の編集](docs/editing.md) · [別の端末で更新を受け取る](docs/editing.md#別の端末で更新を受け取る) · [動作確認](docs/verification.md) · [復旧](docs/recovery.md)
 
 ## 初回セットアップ
 
