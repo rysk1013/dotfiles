@@ -1,31 +1,38 @@
 # Only deploy explicitly enabled targets, including their parent directories.
 **
 
+# Supported operating systems
+{{/* Existing Mac configs predate isUnix. */}}
+{{ $isUnix := or .isMac (get . "isUnix") }}
+{{ if or $isUnix .isWindows }}
+
 # Common detection and deployment
-{{ if or .isMac .isWindows }}
 {{ $hasStarship := lookPath "starship" }}
-{{ $hasWezTerm := lookPath "wezterm" }}
 {{ $hasYazi := lookPath "yazi" }}
 {{ $hasNvim := lookPath "nvim" }}
+{{ if $hasStarship }}
+!.config/
+!.config/starship.toml
+{{ end }}
+
 {{ $appDirs := list "/Applications" (joinPath .chezmoi.homeDir "Applications") }}
+# WezTerm (macOS and Windows)
+{{ if or .isMac .isWindows }}
+{{ $hasWezTerm := lookPath "wezterm" }}
 {{ if .isMac }}
 {{   range $dir := $appDirs }}
 {{     $hasWezTerm = or $hasWezTerm (stat (joinPath $dir "WezTerm.app")) }}
 {{   end }}
-{{ end }}
-
-{{ if $hasStarship }}
-!.config/
-!.config/starship.toml
 {{ end }}
 {{ if $hasWezTerm }}
 !.config/
 !.config/wezterm/
 !.config/wezterm/**
 {{ end }}
+{{ end }}
 
-# macOS
-{{ if .isMac }}
+# Unix (macOS and Linux, including WSL)
+{{ if $isUnix }}
 
 # CLI detection
 {{ $hasZsh := lookPath "zsh" }}
@@ -37,23 +44,6 @@
 {{ $hasTmux := lookPath "tmux" }}
 {{ $hasBash := lookPath "bash" }}
 {{ $hasVim := lookPath "vim" }}
-
-# GUI detection
-{{ $hasZed := lookPath "zed" }}
-{{ $hasGhostty := lookPath "ghostty" }}
-{{ $hasCode := lookPath "code" }}
-{{ if hasSuffix "/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" $hasCode }}
-{{   $hasCode = false }}
-{{ end }}
-{{ $hasInsiders := lookPath "code-insiders" }}
-{{ $hasITerm2 := false }}
-{{ range $dir := $appDirs }}
-{{   $hasITerm2 = or $hasITerm2 (stat (joinPath $dir "iTerm.app")) (stat (joinPath $dir "iTerm2.app")) }}
-{{   $hasZed = or $hasZed (stat (joinPath $dir "Zed.app")) }}
-{{   $hasGhostty = or $hasGhostty (stat (joinPath $dir "Ghostty.app")) }}
-{{   $hasCode = or $hasCode (stat (joinPath $dir "Visual Studio Code.app")) }}
-{{   $hasInsiders = or $hasInsiders (stat (joinPath $dir "Visual Studio Code - Insiders.app")) }}
-{{ end }}
 
 # zsh-abbr requires the plugin in the managed Sheldon configuration.
 {{ $hasZshAbbr := false }}
@@ -126,6 +116,39 @@
 !.config/nvim/
 !.config/nvim/**
 {{ end }}
+
+# Optional
+{{ if and (get . "useVim") $hasVim }}
+!.vimrc
+{{ end }}
+{{ if and (get . "useLazyVim") $hasNvim }}
+!.config/
+!.config/lazy-vim/
+!.config/lazy-vim/**
+{{ end }}
+{{ end }}
+# End Unix
+
+# macOS
+{{ if .isMac }}
+
+# GUI detection
+{{ $hasZed := lookPath "zed" }}
+{{ $hasGhostty := lookPath "ghostty" }}
+{{ $hasCode := lookPath "code" }}
+{{ if hasSuffix "/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code" $hasCode }}
+{{   $hasCode = false }}
+{{ end }}
+{{ $hasInsiders := lookPath "code-insiders" }}
+{{ $hasITerm2 := false }}
+{{ range $dir := $appDirs }}
+{{   $hasITerm2 = or $hasITerm2 (stat (joinPath $dir "iTerm.app")) (stat (joinPath $dir "iTerm2.app")) }}
+{{   $hasZed = or $hasZed (stat (joinPath $dir "Zed.app")) }}
+{{   $hasGhostty = or $hasGhostty (stat (joinPath $dir "Ghostty.app")) }}
+{{   $hasCode = or $hasCode (stat (joinPath $dir "Visual Studio Code.app")) }}
+{{   $hasInsiders = or $hasInsiders (stat (joinPath $dir "Visual Studio Code - Insiders.app")) }}
+{{ end }}
+
 {{ if $hasZed }}
 !.config/
 !.config/zed/
@@ -156,20 +179,12 @@
 !Library/Application Support/Code - Insiders/User/
 !Library/Application Support/Code - Insiders/User/settings.json
 {{ end }}
-
-# Optional
-{{ if and (get . "useVim") $hasVim }}
-!.vimrc
 {{ end }}
-{{ if and (get . "useLazyVim") $hasNvim }}
-!.config/
-!.config/lazy-vim/
-!.config/lazy-vim/**
-{{ end }}
-{{ end }}{{/* macOS */}}
+# End macOS
 
 # Windows
 {{ if .isWindows }}
+
 {{ $hasPwsh := lookPath "pwsh.exe" }}
 
 {{ if $hasPwsh }}
@@ -191,5 +206,8 @@
 !AppData/Local/nvim/
 !AppData/Local/nvim/**
 {{ end }}
-{{ end }}{{/* Windows */}}
-{{ end }}{{/* Supported operating systems */}}
+{{ end }}
+# End Windows
+
+{{ end }}
+# End Supported operating systems

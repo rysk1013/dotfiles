@@ -4,6 +4,7 @@ set -Eeuo pipefail
 trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2' ERR
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 chezmoi=$(command -v chezmoi)
+zsh_bin=$(type -P zsh || true)
 tmp=$(mktemp -d /tmp/chezmoi-test.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 
@@ -31,6 +32,20 @@ run_test() (
   echo "PASS: $1"
 )
 
+run_zsh_test() {
+  if [[ -n $zsh_bin ]]; then
+    run_test "$1"
+    return
+  fi
+  echo "SKIP: $1 (zsh not installed)"
+}
+
+check_zsh_syntax() {
+  if [[ -n $zsh_bin ]]; then
+    "$zsh_bin" -n "$1"
+  fi
+}
+
 setup_test() {
   cp "$root/.chezmoiroot" repo/
   # Fail before invoking chezmoi if the application probe cannot be isolated.
@@ -49,6 +64,16 @@ fixture_tree() {
   cp -R "$root/home/$1/." "$source_dir/$1/"
 }
 
+fixture_starship() {
+  fixture dot_config/starship.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+}
+
+fixture_sheldon() {
+  fixture dot_config/sheldon/plugins.toml
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+}
+
 install_mock() {
   local tool
   for tool in "$@"; do
@@ -61,7 +86,7 @@ remove_mock() {
 }
 
 cm() {
-  env -i HOME="$dest" PATH="$mock_path" "$chezmoi" \
+  env -i HOME="$dest" PATH="$mock_path" WSL_DISTRO_NAME="${wsl_distro:-}" "$chezmoi" \
     --config "$base/config.toml" --destination "$dest" \
     --cache "$base/cache" --persistent-state "$base/state" \
     --override-data "{\"chezmoi\":{\"os\":\"$system\"}}" "$@" </dev/null
@@ -96,8 +121,7 @@ expected_tree() (
 
 setup_common() {
   setup_test
-  fixture dot_config/starship.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
+  fixture_starship
   fixture dot_config/wezterm/wezterm.lua
   install_mock starship wezterm
 }
@@ -220,7 +244,7 @@ test_bash_config() {
   if grep -q useBash config.toml; then return 1; fi
   cm apply
   cm verify
-  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash; do
+  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash "$source_dir"/.chezmoitemplates/shell/*; do
     /bin/bash -n "$file"
   done
   echo 'order+=a' > "$dest/.bash.d/00-test.bash"
@@ -231,8 +255,8 @@ test_bash_config() {
       source "$HOME/.bashrc"
       [[ -z $order && -z $EDITOR && -z $PROMPT_COMMAND ]]
     '
-    # Compare PATH at entry to .bashrc, after any system-wide Bash startup files.
-    env -i HOME="$dest" PATH="$mock_path:/usr/bin:/bin" "$shell" --noprofile --norc -ic '
+    # Keep system-installed nvim and starship out of the fallback test.
+    env -i HOME="$dest" PATH="$mock_path" "$shell" --noprofile --norc -ic '
         expected_path=$PATH
         PROMPT_COMMAND="echo existing"
         source "$HOME/.bashrc"
@@ -245,12 +269,31 @@ test_bash_config() {
   done
 }
 
+test_starship_templates() {
+  local os name
+  setup_test
+  fixture_starship
+  fixture dot_config/starship-bash.toml.tmpl
+  for os in darwin windows linux; do
+    initialize "$os"
+    for name in starship starship-bash; do
+      if [[ $os == windows && $name == starship-bash ]]; then continue; fi
+      cm execute-template --file "$source_dir/dot_config/$name.toml.tmpl" > "$os-$name.toml"
+      # Parse the rendered TOML with chezmoi, without requiring Starship.
+      cp "$os-$name.toml" "$source_dir/rendered.toml"
+      cm execute-template '{{ (include "rendered.toml" | fromToml).format }}' > prompt
+      grep -Fq '$character' prompt
+    done
+  done
+  diff -u darwin-starship.toml linux-starship.toml
+  diff -u darwin-starship-bash.toml linux-starship-bash.toml
+}
+
 test_shell_starship() {
   local config=.config/starship-bash.toml
   setup_test
+  fixture_starship
   fixture dot_config/starship-bash.toml.tmpl
-  fixture dot_config/starship.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
   install_mock bash
   initialize darwin
   expect_files
@@ -262,26 +305,39 @@ test_shell_starship() {
   expect_files .config/starship.toml
   install_mock bash
   expect_files .config/starship.toml "$config"
-  fixture dot_zsh.d/10-eval.zsh
   fixture dot_bash.d/10-eval.bash
-  install_mock zsh
   cm apply
   cm verify
-  grep -F '$nix_shell' "$dest/$config" >/dev/null
+  # Compare layout independently of the checkout's TOML line endings.
+  sed $'s/\r$//' "$dest/$config" > bash.toml
+  sed $'s/\r$//' "$dest/.config/starship.toml" > zsh.toml
+  grep -F '$nix_shell' bash.toml >/dev/null
   # Bash uses a space fill before the same modules as Zsh's right prompt.
-  sed -n '/^right_format =/,/^"""/p' "$dest/.config/starship.toml" | grep '^\$' > expected
-  sed -n '/^\$fill/,/^\\n/p' "$dest/$config" | grep '^\$' > actual
+  sed -n '/^right_format =/,/^"""/p' zsh.toml | grep '^\$' > expected
+  sed -n '/^\$fill/,/^\\n/p' bash.toml | grep '^\$' > actual
   { printf '%s\n' '$fill\'; cat expected; } | diff -u - actual
-  grep -Fx 'symbol = " "' "$dest/$config" >/dev/null
-  grep -Fx 'palette = "electric_blue"' "$dest/$config" >/dev/null
-  grep -Fx '[palettes.electric_blue]' "$dest/$config" >/dev/null
-  grep -Fx 'palette = "tokyonight"' "$dest/.config/starship.toml" >/dev/null
-  if grep -q '^right_format' "$dest/$config"; then return 1; fi
-  grep -q '^right_format' "$dest/.config/starship.toml"
+  grep -Fx 'symbol = " "' bash.toml >/dev/null
+  grep -Fx 'palette = "electric_blue"' bash.toml >/dev/null
+  grep -Fx '[palettes.electric_blue]' bash.toml >/dev/null
+  grep -Fx 'palette = "tokyonight"' zsh.toml >/dev/null
+  if grep -q '^right_format' bash.toml; then return 1; fi
+  grep -q '^right_format' zsh.toml
   env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
 source "$HOME/.bash.d/10-eval.bash"
 [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
-/bin/zsh -f -c '
+BASH
+}
+
+test_zsh_starship() {
+  setup_test
+  fixture dot_bash.d/10-eval.bash
+  fixture dot_zsh.d/10-eval.zsh
+  install_mock bash zsh starship
+  initialize linux
+  cm apply
+  env -i HOME="$dest" PATH="$mock_path" /bin/bash -s -- "$zsh_bin" <<'BASH'
+source "$HOME/.bash.d/10-eval.bash"
+"$1" -f -c '
   [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
   source "$HOME/.zsh.d/10-eval.zsh"
   [[ $STARSHIP_CONFIG == "$HOME/.config/starship.toml" ]]
@@ -466,10 +522,148 @@ test_os_detection() {
   diff -r "$source_dir/dot_config/yazi" "$dest/.config/yazi"
 
   initialize linux
+  {
+    printf '%s\n' .config/starship.toml .zshrc
+    expected_tree dot_config/yazi .config/yazi
+  } | expect_managed
+
+  initialize freebsd
   expect_files
 }
 
+test_existing_configs() {
+  local os
+  setup_common
+  fixture dot_zshrc
+  install_mock zsh
+  for os in darwin windows; do
+    initialize "$os"
+    cm managed --include=files > before
+    cm cat "$dest/.config/starship.toml" > before.toml
+    sed '/^isUnix =/d; /^isLinux =/d' config.toml > legacy
+    mv legacy config.toml
+    cm managed --include=files > after
+    cm cat "$dest/.config/starship.toml" > after.toml
+    diff -u before after
+    diff -u before.toml after.toml
+  done
+}
+
+test_linux_bash_neovim() {
+  setup_test
+  fixture dot_bashrc
+  fixture_tree dot_bash.d
+  fixture_tree .chezmoitemplates/shell
+  fixture dot_config/nvim/init.lua
+  fixture dot_zshrc
+  fixture_tree dot_zsh.d
+  fixture_sheldon
+  install_mock bash nvim
+  initialize linux
+  expect_files .bashrc .bash.d/{10-eval,20-alias,30-editor,30-options,40-fzf,40-yazi}.bash \
+    .config/nvim/init.lua
+  cm apply
+  cm verify
+  env -i HOME="$dest" PATH="$mock_path" /bin/bash --noprofile --norc -ic '
+    source "$HOME/.bashrc"
+    [[ $EDITOR == nvim && $VISUAL == nvim ]] && alias vim
+  ' | grep -Fx "alias vim='nvim'" >/dev/null
+}
+
+test_linux_cli() {
+  setup_test
+  fixture dot_bashrc
+  fixture dot_bash.d/10-eval.bash
+  fixture dot_zshrc
+  fixture dot_zsh.d/10-eval.zsh
+  fixture dot_vimrc
+  fixture dot_config/lazy-vim/init.lua
+  fixture dot_config/nvim/init.lua
+  fixture dot_config/yazi/yazi.toml
+  fixture_sheldon
+  fixture dot_config/bottom/bottom.toml
+  fixture dot_config/herdr/config.toml
+  fixture dot_config/leaf/config.toml
+  fixture dot_config/nix/nix.conf
+  fixture dot_config/tmux/tmux.conf
+  fixture_starship
+  fixture dot_config/starship-bash.toml.tmpl
+  initialize linux
+  cm execute-template '{{ .isLinux }} {{ .isUnix }}' | grep -x 'true true' >/dev/null
+  expect_files
+  install_mock bash sheldon vim
+  expect_files .bashrc .bash.d/10-eval.bash
+  install_mock zsh starship nvim yazi btm herdr leaf nix tmux
+  expect_files .bashrc .bash.d/10-eval.bash .zshrc .zsh.d/10-eval.zsh \
+    .config/{starship,starship-bash}.toml .config/{nvim/init.lua,yazi/yazi.toml} \
+    .config/{sheldon/plugins.toml,zsh-abbr/user-abbreviations,bottom/bottom.toml} \
+    .config/{herdr/config.toml,leaf/config.toml,nix/nix.conf,tmux/tmux.conf}
+  cm apply
+  cm verify
+  cm apply -nv > pending
+  test ! -s pending
+  initialize linux --prompt --promptBool 'Enable Vim configuration=true' \
+    --promptBool 'Enable LazyVim configuration=true'
+  cm managed --include=files > enabled
+  grep -Fxq .vimrc enabled
+  grep -Fxq .config/lazy-vim/init.lua enabled
+}
+
+test_wsl_deployment() {
+  local wsl_distro=Ubuntu
+  setup_common
+  fixture "$profile"
+  fixture "$support/private_Code/User/settings.json"
+  fixture "$support/com.mitchellh.ghostty/config.ghostty"
+  fixture dot_config/zed/private_settings.json
+  fixture "$win_nvim/init.lua.tmpl"
+  fixture "$win_yazi/yazi.toml.tmpl"
+  fixture dot_config/nvim/init.lua
+  fixture dot_config/yazi/yazi.toml
+  install_mock code pwsh.exe zed ghostty nvim.exe yazi.exe
+  initialize linux
+  expect_files .config/starship.toml
+  install_mock nvim yazi
+  expect_files .config/starship.toml .config/nvim/init.lua .config/yazi/yazi.toml
+  cm apply
+  cm verify
+}
+
 # Regression tests
+test_zsh_abbreviations() {
+  local os
+  setup_test
+  fixture_sheldon
+  install_mock zsh sheldon
+  for os in darwin linux; do
+    initialize "$os"
+    cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
+    grep -Fq 'table {{.Names}}\t{{.Image}}' "$os.abbr"
+    check_zsh_syntax "$os.abbr"
+  done
+  grep -E '^abbr (dsoff|dson|dsreset|spotoff|spoton)=' darwin.abbr > mac-only
+  test "$(wc -l < mac-only)" -eq 5
+  grep '^abbr ' darwin.abbr | grep -Fxv -f mac-only > expected
+  grep '^abbr ' linux.abbr > actual
+  diff -u expected actual
+}
+
+test_zsh_paths() {
+  local os dir
+  for os in darwin linux; do
+    env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
+      OSTYPE=$1
+      source "$2"
+      print -l -- "${path[@]}"
+    ' zsh "$os" "$root/home/dot_zsh.d/00-path.zsh" > "$os.path"
+    grep -Fxq "$dest/go/bin" "$os.path"
+  done
+  for dir in /opt/homebrew/bin "/Applications/Visual Studio Code.app/Contents/Resources/app/bin"; do
+    grep -Fxq "$dir" darwin.path
+    if grep -Fxq "$dir" linux.path; then return 1; fi
+  done
+}
+
 test_zsh_load_order() {
   local dir="$dest/.zsh.d" item
   setup_test
@@ -478,14 +672,13 @@ test_zsh_load_order() {
   fixture_tree .chezmoitemplates/shell
   for item in 20-alias 30-editor 40-fzf 40-yazi; do
     fixture "dot_zsh.d/$item.zsh.tmpl"
-    /bin/bash -n "$source_dir/.chezmoitemplates/shell/${item#*-}"
   done
   install_mock zsh
   initialize darwin
   cm apply
   cm verify
   for item in "$dir"/*.zsh; do
-    /bin/zsh -n "$item"
+    "$zsh_bin" -n "$item"
   done
   mkdir -p "$dest/.local/bin"
   cat >> "$dir/00-path.zsh" <<'ZSH'
@@ -498,13 +691,13 @@ ZSH
   echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/10-eval.zsh"
   echo 'echo fallback' >> "$dir/20-alias.zsh"
   echo 'echo other' > "$dir/aaa.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c 'source "$HOME/.zshrc"' > actual
   printf '%s\n' path eval fallback other > expected
   diff -u expected actual
 
   # Without zsh-abbr, keep a small fallback even when nvim is unavailable.
   echo 'PATH="$HOME/.local/bin"' > "$dir/00-path.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     [[ $aliases[rm] == "rm -v" && $aliases[rmi] == "rm -iv" &&
        $aliases[rmd] == "rm -riv" && $aliases[la] == "ls -laF" &&
@@ -514,20 +707,46 @@ ZSH
        -n $FZF_DEFAULT_OPTS && -n $functions[y] ]]
   ' > /dev/null
   ln -s /usr/bin/true "$dest/.local/bin/nvim"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     [[ $aliases[vim] == nvim ]]
   ' > /dev/null
 
   # Simulate Sheldon loading zsh-abbr before 20-alias.zsh.
   echo 'abbr() { :; }' >> "$dir/10-eval.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     for name in rm rmi rmd la ll glo glt vim; do
       (( $+aliases[$name] )) && exit 1
     done
     exit 0
   ' > /dev/null
+}
+
+test_shell_archive_lf() {
+  local tree file
+  cp "$root/.gitattributes" repo/
+  fixture dot_bashrc
+  fixture dot_zshrc
+  fixture_tree dot_bash.d
+  fixture_tree dot_zsh.d
+  fixture_tree .chezmoitemplates/shell
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  mkdir -p repo/scripts/vscode repo/tests
+  cp "$root/scripts/install-packages-mac.sh" repo/scripts/
+  cp "$root/scripts/vscode/install.sh" repo/scripts/vscode/
+  cp "$root/tests/chezmoi.sh" repo/tests/
+  git -C repo add .
+  tree=$(git -C repo write-tree)
+  mkdir unpacked
+  git -C repo -c core.autocrlf=true archive "$tree" | tar -xf - -C unpacked
+  git -C repo ls-files -- home scripts tests > paths
+  while IFS= read -r file; do
+    LC_ALL=C tr -d $'\r' < "unpacked/$file" > normalized
+    cmp normalized "unpacked/$file"
+  done < paths
+  /bin/bash -n unpacked/home/dot_bashrc
+  check_zsh_syntax unpacked/home/dot_zshrc
 }
 
 test_neovim_lf() {
@@ -546,6 +765,7 @@ main() {
   run_test test_nix_detection
   run_test test_optional_flags
   run_test test_bash_config
+  run_test test_starship_templates
   run_test test_shell_starship
   run_test test_vscode_detection
   run_test test_iterm2_detection
@@ -554,8 +774,17 @@ main() {
   run_test test_windows_yazi
   run_test test_windows_deployment
   run_test test_os_detection
-  run_test test_zsh_load_order
+  run_test test_existing_configs
+  run_test test_linux_bash_neovim
+  run_test test_linux_cli
+  run_test test_wsl_deployment
+  run_test test_zsh_abbreviations
+  run_test test_shell_archive_lf
   run_test test_neovim_lf
+
+  run_zsh_test test_zsh_starship
+  run_zsh_test test_zsh_paths
+  run_zsh_test test_zsh_load_order
 }
 
 main

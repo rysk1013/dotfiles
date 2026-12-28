@@ -6,12 +6,15 @@ if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
   source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
 
-#### homebrew ####
-export PATH="/opt/homebrew/bin:$PATH"
+#### macOS ####
+if [[ $OSTYPE == darwin* ]]; then
+  #### homebrew ####
+  export PATH="/opt/homebrew/bin:$PATH"
 
-##### VSCode #####
-# Use code-insiders for Insiders. Its bundled "code" would shadow stable.
-export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+  ##### VSCode #####
+  # Use code-insiders for Insiders. Its bundled "code" would shadow stable.
+  export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+fi
 
 ##### Volta #####
 export VOLTA_HOME="$HOME/.volta"
