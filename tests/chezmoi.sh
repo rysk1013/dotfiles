@@ -50,6 +50,16 @@ fixture_tree() {
   cp -R "$root/home/$1/." "$source_dir/$1/"
 }
 
+fixture_starship() {
+  fixture dot_config/starship.toml.tmpl
+  fixture .chezmoitemplates/starship/common.toml
+}
+
+fixture_sheldon() {
+  fixture dot_config/sheldon/plugins.toml
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+}
+
 install_mock() {
   local tool
   for tool in "$@"; do
@@ -97,8 +107,7 @@ expected_tree() (
 
 setup_common() {
   setup_test
-  fixture dot_config/starship.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
+  fixture_starship
   fixture dot_config/wezterm/wezterm.lua
   install_mock starship wezterm
 }
@@ -249,9 +258,8 @@ test_bash_config() {
 test_starship_templates() {
   local os name
   setup_test
-  fixture dot_config/starship.toml.tmpl
+  fixture_starship
   fixture dot_config/starship-bash.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
   for os in darwin windows linux; do
     initialize "$os"
     for name in starship starship-bash; do
@@ -270,9 +278,8 @@ test_starship_templates() {
 test_shell_starship() {
   local config=.config/starship-bash.toml
   setup_test
+  fixture_starship
   fixture dot_config/starship-bash.toml.tmpl
-  fixture dot_config/starship.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
   install_mock bash
   initialize darwin
   expect_files
@@ -536,8 +543,7 @@ test_linux_bash_neovim() {
   fixture dot_config/nvim/init.lua
   fixture dot_zshrc
   fixture_tree dot_zsh.d
-  fixture dot_config/sheldon/plugins.toml
-  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  fixture_sheldon
   install_mock bash nvim
   initialize linux
   expect_files .bashrc .bash.d/{10-eval,20-alias,30-editor,30-options,40-fzf,40-yazi}.bash \
@@ -560,16 +566,14 @@ test_linux_cli() {
   fixture dot_config/lazy-vim/init.lua
   fixture dot_config/nvim/init.lua
   fixture dot_config/yazi/yazi.toml
-  fixture dot_config/sheldon/plugins.toml
-  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  fixture_sheldon
   fixture dot_config/bottom/bottom.toml
   fixture dot_config/herdr/config.toml
   fixture dot_config/leaf/config.toml
   fixture dot_config/nix/nix.conf
   fixture dot_config/tmux/tmux.conf
-  fixture dot_config/starship.toml.tmpl
+  fixture_starship
   fixture dot_config/starship-bash.toml.tmpl
-  fixture .chezmoitemplates/starship/common.toml
   initialize linux
   cm execute-template '{{ .isLinux }} {{ .isUnix }}' | grep -x 'true true' >/dev/null
   expect_files
@@ -613,10 +617,9 @@ test_wsl_deployment() {
 
 # Regression tests
 test_zsh_abbreviations() {
-  local template=dot_config/zsh-abbr/user-abbreviations.tmpl os
+  local os
   setup_test
-  fixture "$template"
-  fixture dot_config/sheldon/plugins.toml
+  fixture_sheldon
   install_mock zsh sheldon
   for os in darwin linux; do
     initialize "$os"
