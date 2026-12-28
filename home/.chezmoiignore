@@ -1,10 +1,12 @@
 # Only deploy explicitly enabled targets, including their parent directories.
 **
 
-# Common detection and deployment
+# Supported operating systems
 {{/* Existing Mac configs predate isUnix. */}}
 {{ $isUnix := or .isMac (get . "isUnix") }}
 {{ if or $isUnix .isWindows }}
+
+# Common detection and deployment
 {{ $hasStarship := lookPath "starship" }}
 {{ $hasYazi := lookPath "yazi" }}
 {{ $hasNvim := lookPath "nvim" }}
@@ -29,8 +31,9 @@
 {{ end }}
 {{ end }}
 
-# macOS and Linux (including WSL)
+# Unix (macOS and Linux, including WSL)
 {{ if $isUnix }}
+
 # CLI detection
 {{ $hasZsh := lookPath "zsh" }}
 {{ $hasSheldon := lookPath "sheldon" }}
@@ -123,9 +126,12 @@
 !.config/lazy-vim/
 !.config/lazy-vim/**
 {{ end }}
-{{ end }}{{/* Unix */}}
+{{ end }}
+# End Unix
 
+# macOS
 {{ if .isMac }}
+
 # GUI detection
 {{ $hasZed := lookPath "zed" }}
 {{ $hasGhostty := lookPath "ghostty" }}
@@ -173,10 +179,12 @@
 !Library/Application Support/Code - Insiders/User/
 !Library/Application Support/Code - Insiders/User/settings.json
 {{ end }}
-{{ end }}{{/* macOS */}}
+{{ end }}
+# End macOS
 
 # Windows
 {{ if .isWindows }}
+
 {{ $hasPwsh := lookPath "pwsh.exe" }}
 
 {{ if $hasPwsh }}
@@ -198,5 +206,8 @@
 !AppData/Local/nvim/
 !AppData/Local/nvim/**
 {{ end }}
-{{ end }}{{/* Windows */}}
-{{ end }}{{/* Supported operating systems */}}
+{{ end }}
+# End Windows
+
+{{ end }}
+# End Supported operating systems
