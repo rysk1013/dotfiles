@@ -82,7 +82,9 @@ git commit -m "docs(workflow): document the development workflow"
 
 ### Draft PR の作成
 
-共有するときは作業ブランチ名を確認してから Mac で push する。以下は手順 2 のブランチを使う例。
+Mac で push する前に、作業ブランチ名とそのブランチに適用される保護ルールを確認する。通常の push でも保護ルールのバイパスが発生する場合は、その push でのバイパスについて事前にユーザーの明示的な許可を得る。
+
+以下は手順 2 のブランチを使う例。
 
 ```sh
 git push -u origin docs/development-workflow
