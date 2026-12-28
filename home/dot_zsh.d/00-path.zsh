@@ -6,6 +6,7 @@ if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
   source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
 
+#### macOS ####
 if [[ $OSTYPE == darwin* ]]; then
   #### homebrew ####
   export PATH="/opt/homebrew/bin:$PATH"
