@@ -2,13 +2,16 @@
 
 ## 配置ルールの自動テスト
 
-Mac または Ubuntu で Git、chezmoi、Bash、Zsh を用意し、リポジトリ直下で実行する。
+Mac または Ubuntu で Git、chezmoi、Bash を用意し、リポジトリ直下で実行する。全項目を確認する場合は Zsh も用意する。
 
 ```sh
 /bin/bash tests/chezmoi.sh
 ```
 
-[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。20個の PASS が表示され、終了コードが 0 なら成功。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
+[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。終了コードが 0 で、以下の実行結果と一致することを確認する。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
+
+- Zsh ありなら全23件が `PASS` になる。
+- Zsh なしなら20件が `PASS`、Starship の切り替え、Zsh の PATH、読み込み順の3件が `SKIP` になる。Zsh の構文検査も省略する。配置判定、短縮形の生成、改行の検査は引き続き実行する。
 
 | 対象 | 自動で確認すること |
 |---|---|
@@ -23,11 +26,11 @@ Mac または Ubuntu で Git、chezmoi、Bash、Zsh を用意し、リポジト�
 | Windows の Neovim | 検出時の配置先、共通管理元との全ファイル比較、管理外の Lua と nvim-data の保持、アプリ削除後の設定保持 |
 | Windows の Yazi | 配置条件、Windows 用のシェル、テーマを含む全ファイルの内容、管理外設定と state の保持、Mac との分離 |
 | Windows 全体 | 5アプリを同時に検出した際の管理一覧、全体適用、verify、再適用時の差分とローカル設定の保持 |
-| Linux・WSL | CLI の有無、Vim・LazyVim の選択、Windows 用コマンドや GUI の除外、適用後の検証 |
+| Linux・WSL | Bash と Neovim だけを検出した場合の配置・エディタ設定、CLI の有無、Vim・LazyVim の選択、Windows 用コマンドや GUI の除外、適用後の検証 |
 | 既存端末 | 新しいフラグがない Mac・Windows でも配置一覧と Starship の出力が一致する |
 | OS 分岐 | Mac と Windows の共通対象、Mac 専用設定の除外、Starship の表示位置、未対応 OS での除外 |
 | Zsh | 一時ホームで `00-path.zsh` → `10-eval.zsh` → `20-alias.zsh` → その他の順に各設定を一度ずつ読み込み、zsh-abbr の有無で alias が切り替わること |
-| シェルの改行 | `core.autocrlf=true` の Git アーカイブでも Bash・Zsh の設定、共通部品、シェルスクリプトに CR が混入せず、両シェルの起動ファイルが構文検査に通る |
+| シェルの改行 | `core.autocrlf=true` の Git アーカイブでも Bash・Zsh の設定、共通部品、シェルスクリプトに CR が混入せず、導入済みシェルの起動ファイルが構文検査に通る |
 | Neovim の改行 | `lazy-lock.json` に Git 属性 `text eol=lf` が適用され、ファイルに CR が含まれないこと |
 
 自動テストでは OS 判定とコマンドの有無を模擬する。WSL は `WSL_DISTRO_NAME` を設定する。実機での権限、アプリの起動、クリップボード連携は別途確認する。
@@ -44,7 +47,8 @@ Ubuntu と WSL2 の各検証用ホームで [初期化と適用](../README.md#�
 
 | 対象 | 確認内容 |
 |---|---|
-| Bash・Zsh | `bash -i` と `zsh -i` を個別に起動し、初期化エラーがない。Starship 導入時は Bash が Electric Blue、Zsh が Tokyo Night になる |
+| Bash | `bash -i` で起動し、`echo "$EDITOR $VISUAL"` が `nvim nvim`、`alias vim` が `nvim` を指す。Starship 導入時は Electric Blue になる |
+| Zsh（任意） | 未導入時は `.zshrc`、`.zsh.d/`、Sheldon、zsh-abbr が管理一覧にない。導入時は `zsh -i` が起動し、Starship 導入時は Tokyo Night になる |
 | Neovim | `:echo stdpath("config")` が `~/.config/nvim` を指し、テーマとキーマップが有効になる |
 | Yazi | ダーク時の Tokyo Night、`g` → `d` での移動、`!` でのシェル起動、テキストファイルを開く操作を確認する |
 | tmux | `tmux -L dotfiles-check new` で検証用セッションを開き、ペイン分割とコピーを試す。終了時に各ペインで `exit` を実行する |

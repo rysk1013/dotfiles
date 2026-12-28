@@ -4,6 +4,7 @@ set -Eeuo pipefail
 trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2' ERR
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 chezmoi=$(command -v chezmoi)
+zsh_bin=$(type -P zsh || true)
 tmp=$(mktemp -d /tmp/chezmoi-test.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 
@@ -220,7 +221,7 @@ test_bash_config() {
   if grep -q useBash config.toml; then return 1; fi
   cm apply
   cm verify
-  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash; do
+  for file in "$dest/.bashrc" "$dest"/.bash.d/*.bash "$source_dir"/.chezmoitemplates/shell/*; do
     /bin/bash -n "$file"
   done
   echo 'order+=a' > "$dest/.bash.d/00-test.bash"
@@ -283,9 +284,7 @@ test_shell_starship() {
   expect_files .config/starship.toml
   install_mock bash
   expect_files .config/starship.toml "$config"
-  fixture dot_zsh.d/10-eval.zsh
   fixture dot_bash.d/10-eval.bash
-  install_mock zsh
   cm apply
   cm verify
   # Compare layout independently of the checkout's TOML line endings.
@@ -305,7 +304,19 @@ test_shell_starship() {
   env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
 source "$HOME/.bash.d/10-eval.bash"
 [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
-/bin/zsh -f -c '
+BASH
+}
+
+test_zsh_starship() {
+  setup_test
+  fixture dot_bash.d/10-eval.bash
+  fixture dot_zsh.d/10-eval.zsh
+  install_mock bash zsh starship
+  initialize linux
+  cm apply
+  env -i HOME="$dest" PATH="$mock_path" /bin/bash -s -- "$zsh_bin" <<'BASH'
+source "$HOME/.bash.d/10-eval.bash"
+"$1" -f -c '
   [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
   source "$HOME/.zsh.d/10-eval.zsh"
   [[ $STARSHIP_CONFIG == "$HOME/.config/starship.toml" ]]
@@ -517,6 +528,28 @@ test_existing_configs() {
   done
 }
 
+test_linux_bash_neovim() {
+  setup_test
+  fixture dot_bashrc
+  fixture_tree dot_bash.d
+  fixture_tree .chezmoitemplates/shell
+  fixture dot_config/nvim/init.lua
+  fixture dot_zshrc
+  fixture_tree dot_zsh.d
+  fixture dot_config/sheldon/plugins.toml
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  install_mock bash nvim
+  initialize linux
+  expect_files .bashrc .bash.d/{10-eval,20-alias,30-editor,30-options,40-fzf,40-yazi}.bash \
+    .config/nvim/init.lua
+  cm apply
+  cm verify
+  env -i HOME="$dest" PATH="$mock_path" /bin/bash --noprofile --norc -ic '
+    source "$HOME/.bashrc"
+    [[ $EDITOR == nvim && $VISUAL == nvim ]] && alias vim
+  ' | grep -Fx "alias vim='nvim'" >/dev/null
+}
+
 test_linux_cli() {
   setup_test
   fixture dot_bashrc
@@ -579,7 +612,7 @@ test_wsl_deployment() {
 }
 
 # Regression tests
-test_zsh_platforms() {
+test_zsh_abbreviations() {
   local template=dot_config/zsh-abbr/user-abbreviations.tmpl os
   setup_test
   fixture "$template"
@@ -589,20 +622,27 @@ test_zsh_platforms() {
     initialize "$os"
     cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
     grep -Fq 'table {{.Names}}\t{{.Image}}' "$os.abbr"
-    /bin/zsh -n "$os.abbr"
-    env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
-      OSTYPE=$1
-      source "$2"
-      print -l -- "${path[@]}"
-    ' zsh "$os" "$root/home/dot_zsh.d/00-path.zsh" > "$os.path"
-    grep -Fxq "$dest/go/bin" "$os.path"
+    if [[ -n $zsh_bin ]]; then
+      "$zsh_bin" -n "$os.abbr"
+    fi
   done
   grep -E '^abbr (dsoff|dson|dsreset|spotoff|spoton)=' darwin.abbr > mac-only
   test "$(wc -l < mac-only)" -eq 5
   grep '^abbr ' darwin.abbr | grep -Fxv -f mac-only > expected
   grep '^abbr ' linux.abbr > actual
   diff -u expected actual
-  local dir
+}
+
+test_zsh_paths() {
+  local os dir
+  for os in darwin linux; do
+    env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
+      OSTYPE=$1
+      source "$2"
+      print -l -- "${path[@]}"
+    ' zsh "$os" "$root/home/dot_zsh.d/00-path.zsh" > "$os.path"
+    grep -Fxq "$dest/go/bin" "$os.path"
+  done
   for dir in /opt/homebrew/bin "/Applications/Visual Studio Code.app/Contents/Resources/app/bin"; do
     grep -Fxq "$dir" darwin.path
     if grep -Fxq "$dir" linux.path; then return 1; fi
@@ -617,14 +657,13 @@ test_zsh_load_order() {
   fixture_tree .chezmoitemplates/shell
   for item in 20-alias 30-editor 40-fzf 40-yazi; do
     fixture "dot_zsh.d/$item.zsh.tmpl"
-    /bin/bash -n "$source_dir/.chezmoitemplates/shell/${item#*-}"
   done
   install_mock zsh
   initialize darwin
   cm apply
   cm verify
   for item in "$dir"/*.zsh; do
-    /bin/zsh -n "$item"
+    "$zsh_bin" -n "$item"
   done
   mkdir -p "$dest/.local/bin"
   cat >> "$dir/00-path.zsh" <<'ZSH'
@@ -637,13 +676,13 @@ ZSH
   echo 'command -v chezmoi-test-command >/dev/null && echo eval' > "$dir/10-eval.zsh"
   echo 'echo fallback' >> "$dir/20-alias.zsh"
   echo 'echo other' > "$dir/aaa.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c 'source "$HOME/.zshrc"' > actual
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c 'source "$HOME/.zshrc"' > actual
   printf '%s\n' path eval fallback other > expected
   diff -u expected actual
 
   # Without zsh-abbr, keep a small fallback even when nvim is unavailable.
   echo 'PATH="$HOME/.local/bin"' > "$dir/00-path.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     [[ $aliases[rm] == "rm -v" && $aliases[rmi] == "rm -iv" &&
        $aliases[rmd] == "rm -riv" && $aliases[la] == "ls -laF" &&
@@ -653,14 +692,14 @@ ZSH
        -n $FZF_DEFAULT_OPTS && -n $functions[y] ]]
   ' > /dev/null
   ln -s /usr/bin/true "$dest/.local/bin/nvim"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     [[ $aliases[vim] == nvim ]]
   ' > /dev/null
 
   # Simulate Sheldon loading zsh-abbr before 20-alias.zsh.
   echo 'abbr() { :; }' >> "$dir/10-eval.zsh"
-  env -i HOME="$dest" PATH=/usr/bin:/bin /bin/zsh -f -c '
+  env -i HOME="$dest" PATH=/usr/bin:/bin "$zsh_bin" -f -c '
     source "$HOME/.zshrc"
     for name in rm rmi rmd la ll glo glt vim; do
       (( $+aliases[$name] )) && exit 1
@@ -692,7 +731,9 @@ test_shell_archive_lf() {
     cmp normalized "unpacked/$file"
   done < paths
   /bin/bash -n unpacked/home/dot_bashrc
-  /bin/zsh -n unpacked/home/dot_zshrc
+  if [[ -n $zsh_bin ]]; then
+    "$zsh_bin" -n unpacked/home/dot_zshrc
+  fi
 }
 
 test_neovim_lf() {
@@ -721,12 +762,21 @@ main() {
   run_test test_windows_deployment
   run_test test_os_detection
   run_test test_existing_configs
+  run_test test_linux_bash_neovim
   run_test test_linux_cli
   run_test test_wsl_deployment
-  run_test test_zsh_platforms
-  run_test test_zsh_load_order
+  run_test test_zsh_abbreviations
   run_test test_shell_archive_lf
   run_test test_neovim_lf
+
+  local check
+  for check in test_zsh_starship test_zsh_paths test_zsh_load_order; do
+    if [[ -z $zsh_bin ]]; then
+      echo "SKIP: $check (zsh not installed)"
+      continue
+    fi
+    run_test "$check"
+  done
 }
 
 main
