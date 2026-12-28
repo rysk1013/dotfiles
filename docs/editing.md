@@ -115,16 +115,7 @@ chezmoi apply -n -v
 
 ## Git で共有する
 
-Mac 側で動作確認後、変更した管理元だけをステージする。例は WezTerm の1ファイル。新規ファイルは `git status` でも確認する。
-
-```sh
-git status --short --branch
-git diff -- home/dot_config/wezterm/wezterm.lua
-git add -- home/dot_config/wezterm/wezterm.lua
-git diff --cached
-```
-
-ステージ内容とブランチを確認し、手動でコミットする。共有するときだけ Mac から push する。
+変更を共有する場合は、[開発ワークフロー](workflow.md) に沿って作業ブランチを用意し、Mac で検証・コミットして PR を作成する。
 
 ### 別の端末で更新を受け取る
 
