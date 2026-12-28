@@ -288,17 +288,20 @@ test_shell_starship() {
   install_mock zsh
   cm apply
   cm verify
-  grep -F '$nix_shell' "$dest/$config" >/dev/null
+  # Compare layout independently of the checkout's TOML line endings.
+  sed $'s/\r$//' "$dest/$config" > bash.toml
+  sed $'s/\r$//' "$dest/.config/starship.toml" > zsh.toml
+  grep -F '$nix_shell' bash.toml >/dev/null
   # Bash uses a space fill before the same modules as Zsh's right prompt.
-  sed -n '/^right_format =/,/^"""/p' "$dest/.config/starship.toml" | grep '^\$' > expected
-  sed -n '/^\$fill/,/^\\n/p' "$dest/$config" | grep '^\$' > actual
+  sed -n '/^right_format =/,/^"""/p' zsh.toml | grep '^\$' > expected
+  sed -n '/^\$fill/,/^\\n/p' bash.toml | grep '^\$' > actual
   { printf '%s\n' '$fill\'; cat expected; } | diff -u - actual
-  grep -Fx 'symbol = " "' "$dest/$config" >/dev/null
-  grep -Fx 'palette = "electric_blue"' "$dest/$config" >/dev/null
-  grep -Fx '[palettes.electric_blue]' "$dest/$config" >/dev/null
-  grep -Fx 'palette = "tokyonight"' "$dest/.config/starship.toml" >/dev/null
-  if grep -q '^right_format' "$dest/$config"; then return 1; fi
-  grep -q '^right_format' "$dest/.config/starship.toml"
+  grep -Fx 'symbol = " "' bash.toml >/dev/null
+  grep -Fx 'palette = "electric_blue"' bash.toml >/dev/null
+  grep -Fx '[palettes.electric_blue]' bash.toml >/dev/null
+  grep -Fx 'palette = "tokyonight"' zsh.toml >/dev/null
+  if grep -q '^right_format' bash.toml; then return 1; fi
+  grep -q '^right_format' zsh.toml
   env -i HOME="$dest" PATH="$mock_path" STARSHIP_CONFIG="$dest/.config/starship.toml" /bin/bash <<'BASH'
 source "$HOME/.bash.d/10-eval.bash"
 [[ $STARSHIP_CONFIG == "$HOME/.config/starship-bash.toml" ]] || exit 1
@@ -535,8 +538,7 @@ test_linux_cli() {
   fixture dot_config/starship-bash.toml.tmpl
   fixture .chezmoitemplates/starship/common.toml
   initialize linux
-  grep -qx 'isLinux = true' config.toml
-  grep -qx 'isUnix = true' config.toml
+  cm execute-template '{{ .isLinux }} {{ .isUnix }}' | grep -x 'true true' >/dev/null
   expect_files
   install_mock bash sheldon vim
   expect_files .bashrc .bash.d/10-eval.bash
@@ -667,6 +669,32 @@ ZSH
   ' > /dev/null
 }
 
+test_shell_archive_lf() {
+  local tree file
+  cp "$root/.gitattributes" repo/
+  fixture dot_bashrc
+  fixture dot_zshrc
+  fixture_tree dot_bash.d
+  fixture_tree dot_zsh.d
+  fixture_tree .chezmoitemplates/shell
+  fixture dot_config/zsh-abbr/user-abbreviations.tmpl
+  mkdir -p repo/scripts/vscode repo/tests
+  cp "$root/scripts/install-packages-mac.sh" repo/scripts/
+  cp "$root/scripts/vscode/install.sh" repo/scripts/vscode/
+  cp "$root/tests/chezmoi.sh" repo/tests/
+  git -C repo add .
+  tree=$(git -C repo write-tree)
+  mkdir unpacked
+  git -C repo -c core.autocrlf=true archive "$tree" | tar -xf - -C unpacked
+  git -C repo ls-files -- home scripts tests > paths
+  while IFS= read -r file; do
+    LC_ALL=C tr -d $'\r' < "unpacked/$file" > normalized
+    cmp normalized "unpacked/$file"
+  done < paths
+  /bin/bash -n unpacked/home/dot_bashrc
+  /bin/zsh -n unpacked/home/dot_zshrc
+}
+
 test_neovim_lf() {
   local lock=home/dot_config/nvim/lazy-lock.json
   cp "$root/.gitattributes" repo/
@@ -697,6 +725,7 @@ main() {
   run_test test_wsl_deployment
   run_test test_zsh_platforms
   run_test test_zsh_load_order
+  run_test test_shell_archive_lf
   run_test test_neovim_lf
 }
 

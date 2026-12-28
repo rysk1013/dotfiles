@@ -1,2 +1,12 @@
 # lazy.nvim writes LF on both macOS and Windows.
 home/dot_config/nvim/lazy-lock.json text eol=lf
+
+# Keep Unix shell inputs executable after a Windows checkout or git archive.
+home/dot_bashrc text eol=lf
+home/dot_bash.d/** text eol=lf
+home/dot_zshrc text eol=lf
+home/dot_zsh.d/** text eol=lf
+home/.chezmoitemplates/shell/** text eol=lf
+home/dot_config/zsh-abbr/user-abbreviations.tmpl text eol=lf
+scripts/**/*.sh text eol=lf
+tests/**/*.sh text eol=lf
