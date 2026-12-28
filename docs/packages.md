@@ -4,28 +4,30 @@
 
 ## Ubuntu と WSL2
 
-Ubuntu 内で未導入のものだけを追加する。Git と chezmoi があれば初期化できる。
+Ubuntu の Bash で、未導入のものだけを追加する。Git と Linux 版 chezmoi があれば初期化できる。標準エディタには Neovim を使う。以下は Ubuntu 26.04 での導入例。
 
 ```sh
 sudo apt update
-sudo apt install git
+sudo apt install git neovim curl unzip build-essential
 ```
 
 [chezmoi の公式手順](https://www.chezmoi.io/install/) で Linux 版を導入する。`~/.local/bin` に入れた場合は、初期化前に `export PATH="$HOME/.local/bin:$PATH"` を実行する。`command -v chezmoi` と `chezmoi --version` で導入先と起動を確認する。
 
-追加する CLI の例を示す。必要なものだけを選ぶ。
+`command -v nvim` で Ubuntu 内の Neovim が見つかることを確認する。Bash と Zsh は `EDITOR` と `VISUAL` に `nvim` を設定するため、未導入だと Git などからエディタを起動できない場合がある。
+
+tmux や ripgrep は必要なものだけを追加する。
 
 ```sh
-sudo apt install zsh tmux ripgrep
+sudo apt install tmux ripgrep
 ```
 
-Neovim、Yazi、Starship、Sheldon も使う場合は Ubuntu 内に個別に導入する。Neovim の初回起動時にはプラグイン取得のためネットワーク接続が必要になる。WSL 内で `command -v nvim` と `command -v yazi` を実行し、Linux 版を参照することを確認する。
+Yazi と Starship も任意で Ubuntu 内に導入できる。WSL 内で Yazi を使うときは `command -v yazi` で Linux 版を参照することを確認する。
 
 Linux 用の一括導入スクリプトはない。追加後は新しいシェルで `chezmoi managed --include=files` と `chezmoi apply -nv` を再確認する。
 
 ### Neovim の初回起動前に
 
-プラグインのビルド用に C コンパイラと make を用意する。[Mason の設定](../home/dot_config/nvim/lua/plugins/mason.lua) は [言語サーバー一覧](../home/dot_config/nvim/lua/config/lsp_servers.lua) を自動で導入する。Ubuntu では次の依存関係を確認する。
+初回起動時はプラグインを取得するためネットワーク接続が必要になる。[Mason の設定](../home/dot_config/nvim/lua/plugins/mason.lua) は [言語サーバー一覧](../home/dot_config/nvim/lua/config/lsp_servers.lua) を自動で導入する。Ubuntu では次の依存関係を確認する。
 
 | 用途 | 用意するもの |
 |---|---|
@@ -35,6 +37,25 @@ Linux 用の一括導入スクリプトはない。追加後は新しいシェ�
 | basedpyright | Python 3 と python3-venv |
 
 初回起動時に導入エラーが出たら、`:MasonLog` で失敗したコマンドを確認する。依存関係を追加後、新しいシェルから Neovim を起動し、`:Mason` で導入結果を確認する。
+
+### Zsh を追加する
+
+Bash のまま使う場合はこの手順を省略する。chezmoi はログインシェルにかかわらず、PATH 上で検出したシェルの設定を配置する。Zsh を追加するときは既存の `~/.zshrc` と `~/.zsh.d` を[退避](recovery.md#ubuntu-と-wsl2-の初回適用)し、変更予定を確認する。
+
+```sh
+sudo apt install zsh
+chezmoi apply -nv
+```
+
+差分を確認したら、Zsh の設定だけを適用する。
+
+```sh
+chezmoi apply ~/.zshrc ~/.zsh.d
+chezmoi verify ~/.zshrc ~/.zsh.d
+zsh
+```
+
+Bash に戻るには `exit` を実行する。Sheldon を使う場合は [配置先一覧](targets.md#シェルとターミナル) で Sheldon と zsh-abbr の配置条件を確認し、追加の設定も適用する。
 
 ## Mac のパッケージ導入
 

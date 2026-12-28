@@ -38,7 +38,9 @@ Set-Location -LiteralPath "$HOME/Workspace/dotfiles"
 
 ### Linux・WSL2（Ubuntu）
 
-Ubuntu のシェルで [Git と Linux 版 chezmoi](docs/packages.md#ubuntu-と-wsl2) を用意する。WSL2 では Windows 側とは別に、ディストリビューション内のホームに clone する。Windows の PowerShell、WezTerm、Neovim、Yazi は引き続き Windows 側で管理する。
+**Bash と Neovim を基本構成とする。** [Git・Linux 版 chezmoi・Neovim](docs/packages.md#ubuntu-と-wsl2) を用意する。ログインシェルは変更しない。Zsh は[必要になった時点で追加できる](docs/packages.md#zsh-を追加する)。
+
+WSL2 では Windows 側とは別に、ディストリビューション内のホームに clone する。Windows の PowerShell、WezTerm、Neovim、Yazi は引き続き Windows 側で管理する。
 
 ```sh
 git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
