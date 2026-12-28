@@ -60,6 +60,21 @@ fixture() {
 }
 
 fixture_tree() {
+  # Git では追跡パスだけを選び、未ステージの編集を含む実ファイルをまとめてコピーする。
+  if [[ -e "$root/.git" ]]; then
+    git -C "$root/home" ls-files -z -- "$1/" > "$base/paths.z"
+    if [[ -s "$base/paths.z" ]]; then
+      tar -C "$root/home" -cf - --null -T "$base/paths.z" | tar -C "$source_dir" -xf -
+      return
+    fi
+    # 追跡中のリポジトリで対象が空なら、管理外ファイルをコピーしない。
+    git -C "$root" ls-files > "$base/index"
+    if [[ -s "$base/index" ]]; then
+      return
+    fi
+  fi
+
+  # git archive の展開先では git init 直後でも展開内容を使う。
   mkdir -p "$source_dir/$1"
   cp -R "$root/home/$1/." "$source_dir/$1/"
 }
@@ -630,6 +645,22 @@ test_wsl_deployment() {
 }
 
 # Regression tests
+test_fixture_tree() {
+  local root="$base/sample"
+  git init -q "$root"
+  mkdir -p "$root/home/config/sub dir"
+  echo original > "$root/home/config/sub dir/file"
+  git -C "$root" add home
+  echo modified > "$root/home/config/sub dir/file"
+  touch "$root/home/config/local" "$root/home/config/nvim.log"
+  echo '*.log' >> "$root/.git/info/exclude"
+
+  fixture_tree config
+  grep -qx modified "$source_dir/config/sub dir/file"
+  test ! -e "$source_dir/config/local"
+  test ! -e "$source_dir/config/nvim.log"
+}
+
 test_zsh_abbreviations() {
   local os
   setup_test
@@ -761,6 +792,7 @@ test_neovim_lf() {
 }
 
 main() {
+  run_test test_fixture_tree
   run_test test_cli_detection
   run_test test_nix_detection
   run_test test_optional_flags
