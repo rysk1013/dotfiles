@@ -18,7 +18,10 @@ git clone https://github.com/rysk1013/dotfiles.git "$HOME/Workspace/dotfiles"
 cd "$HOME/Workspace/dotfiles"
 ```
 
-Mac で Nix を使う場合は、設定の適用後に新しい Zsh を開き、[Nix の初期設定と開発環境の使い方](docs/nix.md)を確認する。Nix の導入は任意。
+設定の適用後に新しい Zsh を開き、必要に応じて以下の手順を参照する。
+
+- [mise で Node.js を設定する](docs/mise.md)
+- [Nix の初期設定と開発環境の使い方](docs/nix.md)
 
 ### Windows（PowerShell 7・Scoop）
 

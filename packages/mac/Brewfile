@@ -73,6 +73,8 @@ cask "bettertouchtool"
 cask "bitwarden"
 # Webブラウザー
 cask "brave-browser"
+# ターミナルで利用するOpenAIのコーディングエージェント
+cask "codex"
 # ターミナルのアイコン表示に使用するNerd Fontsのシンボル専用フォント
 cask "font-symbols-only-nerd-font"
 # Webブラウザー
