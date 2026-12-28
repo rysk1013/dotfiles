@@ -45,7 +45,7 @@ Zsh と Bash で共有する処理は [home/.chezmoitemplates/shell/](../home/.c
 
 ## Bash の設定を追加する
 
-Mac・Linux・WSL では `bash` があれば自動で配布対象になる。旧設定の `useBash = false` が残っていても対象になる。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
+Mac・Linux・WSL では `bash` があれば自動で配布対象になる。適用前に `chezmoi diff ~/.bashrc ~/.bash.d` で既存の設定との差分を確認する。
 
 [.bashrc](../home/dot_bashrc) は対話シェルでだけ `~/.bash.d/*.bash` を名前順に読み込む。[管理元](../home/dot_bash.d/) は Zsh と同じ番号を使い、共通部分を参照するファイルには `.bash.tmpl` を付ける。配布後の拡張子は `.bash` になる。端末固有の設定は `~/.bash.d/90-local.bash` に置ける。
 
