@@ -32,6 +32,20 @@ run_test() (
   echo "PASS: $1"
 )
 
+run_zsh_test() {
+  if [[ -n $zsh_bin ]]; then
+    run_test "$1"
+    return
+  fi
+  echo "SKIP: $1 (zsh not installed)"
+}
+
+check_zsh_syntax() {
+  if [[ -n $zsh_bin ]]; then
+    "$zsh_bin" -n "$1"
+  fi
+}
+
 setup_test() {
   cp "$root/.chezmoiroot" repo/
   # Fail before invoking chezmoi if the application probe cannot be isolated.
@@ -625,9 +639,7 @@ test_zsh_abbreviations() {
     initialize "$os"
     cm cat "$dest/.config/zsh-abbr/user-abbreviations" > "$os.abbr"
     grep -Fq 'table {{.Names}}\t{{.Image}}' "$os.abbr"
-    if [[ -n $zsh_bin ]]; then
-      "$zsh_bin" -n "$os.abbr"
-    fi
+    check_zsh_syntax "$os.abbr"
   done
   grep -E '^abbr (dsoff|dson|dsreset|spotoff|spoton)=' darwin.abbr > mac-only
   test "$(wc -l < mac-only)" -eq 5
@@ -734,9 +746,7 @@ test_shell_archive_lf() {
     cmp normalized "unpacked/$file"
   done < paths
   /bin/bash -n unpacked/home/dot_bashrc
-  if [[ -n $zsh_bin ]]; then
-    "$zsh_bin" -n unpacked/home/dot_zshrc
-  fi
+  check_zsh_syntax unpacked/home/dot_zshrc
 }
 
 test_neovim_lf() {
@@ -772,14 +782,9 @@ main() {
   run_test test_shell_archive_lf
   run_test test_neovim_lf
 
-  local check
-  for check in test_zsh_starship test_zsh_paths test_zsh_load_order; do
-    if [[ -z $zsh_bin ]]; then
-      echo "SKIP: $check (zsh not installed)"
-      continue
-    fi
-    run_test "$check"
-  done
+  run_zsh_test test_zsh_starship
+  run_zsh_test test_zsh_paths
+  run_zsh_test test_zsh_load_order
 }
 
 main
