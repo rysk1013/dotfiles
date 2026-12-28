@@ -8,7 +8,7 @@ Mac または Ubuntu で Git、chezmoi、Bash を用意し、リポジトリ直�
 /bin/bash tests/chezmoi.sh
 ```
 
-[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。終了コードが 0 で、以下の実行結果と一致することを確認する。失敗時は該当行と、ファイル一覧の比較では期待値と実際の差分が表示される。
+[テスト](../tests/chezmoi.sh) はテストごとに独立した一時ディレクトリに管理元、ホーム、設定、状態ファイルを作り、コマンドとアプリの有無を再現する。実際のホームには適用しない。終了コードが 0 で、以下の実行結果と一致することを確認する。失敗時はファイル名と行番号が表示される。ファイル一覧の比較に失敗した場合は、期待値との差分も表示される。
 
 - Zsh ありなら全24件が `PASS` になる。
 - Zsh なしなら21件が `PASS`、Starship の切り替え、Zsh の PATH、読み込み順の3件が `SKIP` になる。Zsh の構文検査も省略する。配置判定、短縮形の生成、改行の検査は引き続き実行する。
@@ -35,6 +35,23 @@ Mac または Ubuntu で Git、chezmoi、Bash を用意し、リポジトリ直�
 | Neovim の改行 | `lazy-lock.json` に Git 属性 `text eol=lf` が適用され、ファイルに CR が含まれないこと |
 
 自動テストでは OS 判定とコマンドの有無を模擬する。WSL は `WSL_DISTRO_NAME` を設定する。実機での権限、アプリの起動、クリップボード連携は別途確認する。
+
+### テストの構成とアーカイブでの確認
+
+実行順と Zsh の有無によるスキップは `tests/chezmoi.sh` で管理する。[tests/chezmoi/](../tests/chezmoi/) の `helpers.sh` は共通関数、`deployment.sh` は配置条件、`shell.sh` はシェル、`macos.sh`・`windows.sh`・`linux.sh` は各 OS（WSL は Linux）、`line-endings.sh` は改行を検証する。各ファイルは入口から読み込む。
+
+コミット済みの内容を確認する場合は、分割したスクリプトも含めて一時ディレクトリに展開する。追跡情報がない環境では展開したディレクトリをそのままコピーするため、毎回新しい展開先を使う。
+
+```sh
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  git archive --output="$work/source.tar" HEAD
+  tar -xf "$work/source.tar" -C "$work"
+  /bin/bash "$work/tests/chezmoi.sh"
+)
+```
 
 ## Ubuntu と WSL2 の確認
 
