@@ -12,14 +12,3 @@ fi
 
 #### mise ####
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
-
-#### kiro ####
-if [[ "$TERM_PROGRAM" == "kiro" ]] && (( $+commands[kiro] )); then
-  if kiro_init=$(kiro --locate-shell-integration-path zsh) && [[ -r "$kiro_init" ]]; then
-    source "$kiro_init"
-  fi
-  unset kiro_init
-fi
-
-#### Ruby ####
-(( $+commands[rbenv] )) && eval "$(rbenv init - zsh)"
