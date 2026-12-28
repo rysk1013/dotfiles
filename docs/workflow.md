@@ -74,7 +74,7 @@ git diff --cached --check
 git diff --cached
 ```
 
-ステージ済みの差分に無関係な変更や機密情報が含まれていないことを確認する。コミットメッセージは英語の Conventional Commits 形式で書く。
+ステージ済みの差分に無関係な変更や機密情報が含まれていないことを確認する。作業ブランチの通常のコミットメッセージは英語の Conventional Commits 形式で書く。
 
 ```sh
 git commit -m "docs(workflow): document the development workflow"
@@ -126,7 +126,14 @@ git log --oneline origin/main..HEAD
 ## 7. マージと完了確認
 
 1. マージ指示を受けたら PR 番号、統合先の `main`、Draft 状態、チェック結果、レビュー済み先端との一致を確認する。先端が変わっていれば変更内容を照合し、必要な再検証・再レビューを行う。
-2. `main` の先端を記録し、`gh pr merge <PR番号> --merge --match-head-commit <確認したSHA>` で作業ブランチのコミットを維持する。
+2. `main` の先端を記録し、Merge commit 方式で作業ブランチのコミットを維持する。マージコミットの件名は `Merge <変更内容の英語要約> (#<PR番号>)` 形式とし、本文も英語で書く。`gh pr merge` の `--subject` と `--body` で両方を明示する。
+
+   ```sh
+   gh pr merge "<PR番号>" --merge --match-head-commit "<確認したSHA>" \
+     --subject "Merge <変更内容の英語要約> (#<PR番号>)" \
+     --body "<変更の目的と内容を説明する英文>"
+   ```
+
 3. GitHub でマージ済みであることとマージコミットの SHA を確認する。`git fetch origin` 後、`git show -s --format='%H %P' <マージSHA>` で第1親を統合直前の main、第2親をレビュー済み先端と照合する。
 4. `git diff <確認したSHA> <マージSHA>` で内容を比較する。並行更新による差分は `main` の履歴と照合し、説明できない差分は完了前に調べる。
 5. 作業ツリーを確認し、手順 2 と同様にローカルの `main` を早送りする。`git rev-parse main origin/main` で先端の一致、`git status --short --branch` で作業ツリーを確認する。
