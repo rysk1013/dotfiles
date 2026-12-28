@@ -34,27 +34,8 @@
 # Unix (macOS and Linux, including WSL)
 {{ if $isUnix }}
 
-# CLI detection
-{{ $hasZsh := lookPath "zsh" }}
-{{ $hasSheldon := lookPath "sheldon" }}
-{{ $hasBottom := lookPath "btm" }}
-{{ $hasHerdr := lookPath "herdr" }}
-{{ $hasLeaf := lookPath "leaf" }}
-{{ $hasNix := lookPath "nix" }}
-{{ $hasTmux := lookPath "tmux" }}
-{{ $hasBash := lookPath "bash" }}
-{{ $hasVim := lookPath "vim" }}
-
-# zsh-abbr requires the plugin in the managed Sheldon configuration.
-{{ $hasZshAbbr := false }}
-{{ $pluginFile := "dot_config/sheldon/plugins.toml" }}
-{{ if and $hasZsh $hasSheldon (stat (joinPath .chezmoi.sourceDir $pluginFile)) }}
-{{   $plugins := (include $pluginFile | fromToml).plugins }}
-{{   $hasZshAbbr = hasKey $plugins "zsh-abbr" }}
-{{ end }}
-
 # Shell
-{{ if $hasBash }}
+{{ if lookPath "bash" }}
 !.bashrc
 !.bash.d/
 !.bash.d/**
@@ -62,44 +43,49 @@
 !.config/starship-bash.toml
 {{ end }}
 {{ end }}
+
+{{ $hasZsh := lookPath "zsh" }}
 {{ if $hasZsh }}
 !.zshrc
 !.zsh.d/
 !.zsh.d/**
 {{ end }}
-{{ if and $hasZsh $hasSheldon }}
+{{ if and $hasZsh (lookPath "sheldon") }}
 !.config/
 !.config/sheldon/
 !.config/sheldon/plugins.toml
-{{ end }}
-{{ if $hasZshAbbr }}
-!.config/
+{{   $pluginFile := "dot_config/sheldon/plugins.toml" }}
+{{   if stat (joinPath .chezmoi.sourceDir $pluginFile) }}
+{{     $plugins := (include $pluginFile | fromToml).plugins }}
+{{     if hasKey $plugins "zsh-abbr" }}
 !.config/zsh-abbr/
 !.config/zsh-abbr/user-abbreviations
+{{     end }}
+{{   end }}
 {{ end }}
 
 # CLI tools
-{{ if $hasBottom }}
+{{ if lookPath "btm" }}
 !.config/
 !.config/bottom/
 !.config/bottom/bottom.toml
 {{ end }}
-{{ if $hasHerdr }}
+{{ if lookPath "herdr" }}
 !.config/
 !.config/herdr/
 !.config/herdr/config.toml
 {{ end }}
-{{ if $hasLeaf }}
+{{ if lookPath "leaf" }}
 !.config/
 !.config/leaf/
 !.config/leaf/**
 {{ end }}
-{{ if $hasNix }}
+{{ if lookPath "nix" }}
 !.config/
 !.config/nix/
 !.config/nix/nix.conf
 {{ end }}
-{{ if $hasTmux }}
+{{ if lookPath "tmux" }}
 !.config/
 !.config/tmux/
 !.config/tmux/**
@@ -118,7 +104,7 @@
 {{ end }}
 
 # Optional
-{{ if and (get . "useVim") $hasVim }}
+{{ if and (get . "useVim") (lookPath "vim") }}
 !.vimrc
 {{ end }}
 {{ if and (get . "useLazyVim") $hasNvim }}
@@ -185,9 +171,7 @@
 # Windows
 {{ if .isWindows }}
 
-{{ $hasPwsh := lookPath "pwsh.exe" }}
-
-{{ if $hasPwsh }}
+{{ if lookPath "pwsh.exe" }}
 !Documents/
 !Documents/PowerShell/
 !Documents/PowerShell/Microsoft.PowerShell_profile.ps1
