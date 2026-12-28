@@ -16,10 +16,6 @@ if [[ $OSTYPE == darwin* ]]; then
   export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 fi
 
-##### Volta #####
-export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:$PATH"
-
 #### Golang ####
 export GOPATH=$HOME/go
 export PATH=$GOPATH/bin:$PATH
