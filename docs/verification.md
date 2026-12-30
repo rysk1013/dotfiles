@@ -55,7 +55,7 @@ Mac または Ubuntu で Git、chezmoi、Bash を用意し、リポジトリ直�
 
 ## Ubuntu と WSL2 の確認
 
-Ubuntu と WSL2 の各検証用ホームで [初期化と適用](../README.md#設定の適用) を行う。初回適用前に次の点を確認する。
+Ubuntu と WSL2 の各検証用ホームで [初期化と適用](../README.md#03-ubuntu-の設定を適用する) を行う。初回適用前に次の点を確認する。
 
 1. `chezmoi execute-template '{{ .isLinux }} {{ .isUnix }}'` の出力が `true true` になる。
 2. `chezmoi managed --include=files` に導入済みの CLI の設定があり、`Library/`、`AppData/`、`Documents/PowerShell/`、`.config/wezterm/` が含まれない。

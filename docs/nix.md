@@ -4,7 +4,7 @@
 
 ## 初回の設定
 
-[README の設定の適用](../README.md#設定の適用)を済ませ、新しい Zsh で確認する。
+[README の設定の適用](../README.md#03-mac-の設定を適用する)を済ませ、新しい Zsh で確認する。
 
 ```sh
 type -a nix brew

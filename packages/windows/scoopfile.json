@@ -66,6 +66,13 @@
       "Info": ""
     },
     {
+      "Name": "chezmoi",
+      "Version": "2.75.0",
+      "Source": "main",
+      "Updated": "2026-12-20T22:48:28.0604353+09:00",
+      "Info": ""
+    },
+    {
       "Name": "ctrl2cap",
       "Version": "3.0",
       "Source": "sysinternals",
