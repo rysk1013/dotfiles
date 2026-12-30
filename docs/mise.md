@@ -4,7 +4,7 @@ mise 本体は [Brewfile](../packages/mac/Brewfile) で導入し、[Zsh の起�
 
 ## Node.js の初期設定
 
-mise が未導入なら `brew install mise` を実行する。[dotfiles の適用](../README.md#設定の適用)後に新しい Zsh を開き、プロジェクト固有の設定が影響しないようホームで作業する。
+mise が未導入なら `brew install mise` を実行する。[dotfiles の適用](../README.md#03-mac-の設定を適用する)後に新しい Zsh を開き、プロジェクト固有の設定が影響しないようホームで作業する。
 
 次の例では端末の既定を Node.js 26 系に設定する。npm は Node.js 同梱版を使う。
 
