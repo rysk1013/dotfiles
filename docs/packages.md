@@ -18,7 +18,7 @@ scripts/install-packages-mac.sh --check
 scripts/install-packages-mac.sh --install
 ```
 
-chezmoi 自体は手動導入のため除外する。`--no-upgrade` で一括更新を避けるが、導入に必要な依存関係は更新されることがある。不要なものは Homebrew Bundle の `HOMEBREW_BUNDLE_BREW_SKIP`、`HOMEBREW_BUNDLE_CASK_SKIP` などで指定する。
+Brewfile の一括導入には chezmoi も含まれる。`--no-upgrade` で一括更新を避けるが、導入に必要な依存関係は更新されることがある。不要なものは Homebrew Bundle の `HOMEBREW_BUNDLE_BREW_SKIP`、`HOMEBREW_BUNDLE_CASK_SKIP` などで指定する。
 
 アプリ導入後は `chezmoi managed` と `chezmoi diff` で新しい対象を確認してから設定を適用する。
 
@@ -28,7 +28,7 @@ Scoop と Git を用意し、リポジトリ直下で PowerShell 7 を使う。�
 
 ### 保存済みの一覧から一括インストールする
 
-[scoopfile.json](../packages/windows/scoopfile.json) に登録されたバケット（パッケージの取得元）とアプリを確認する。
+[scoopfile.json](../packages/windows/scoopfile.json) には chezmoi も含まれる。登録されたバケット（パッケージの取得元）とアプリを確認する。
 
 ```powershell
 $scoopfile = Get-Content -Raw -LiteralPath './packages/windows/scoopfile.json' | ConvertFrom-Json

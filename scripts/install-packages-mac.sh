@@ -28,6 +28,4 @@ if [[ "$action" == check ]]; then
   exec brew bundle check --file="$brewfile" --no-upgrade --verbose
 fi
 
-# chezmoi is installed separately during initial setup.
-export HOMEBREW_BUNDLE_BREW_SKIP="${HOMEBREW_BUNDLE_BREW_SKIP:+$HOMEBREW_BUNDLE_BREW_SKIP }chezmoi"
 exec brew bundle install --file="$brewfile" --no-upgrade
