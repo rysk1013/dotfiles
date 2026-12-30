@@ -227,25 +227,6 @@ Markdown バッファでのみ有効です。Leaf と WezTerm が必要です。
 | N | `<leader>dq` | デバッグを終了する |
 | N | `<leader>du` | DAP UIを切り替える |
 
-### Laravel
-
-定義元: [`lua/plugins/laravel.lua`](../../home/dot_config/nvim/lua/plugins/laravel.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>ll` | Laravel Pickerを開く |
-| N | `<leader>la` | Artisan Pickerを開く |
-| N | `<leader>lr` | Routes Pickerを開く |
-| N | `<leader>lm` | Make Pickerを開く |
-| N | `<leader>lc` | Custom Commands Pickerを開く |
-| N | `<leader>lo` | Resources Pickerを開く |
-| N | `<leader>lh` | Laravelドキュメントを開く |
-| N | `<leader>lt` | Laravel Code Actionsを開く |
-| N | `<leader>lu` | Artisan Hubを開く |
-| N | `<leader>lp` | Command Centerを開く |
-| N | `<C-g>` | View Finderを開く |
-| N | `gf` | Laravelリソースへ移動する。対象外では通常の`gf`として動作する |
-
 ### Blink
 
 [`lua/plugins/blink.lua`](../../home/dot_config/nvim/lua/plugins/blink.lua)で`keymap.preset = "default"`を選択しています。
