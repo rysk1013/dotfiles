@@ -104,17 +104,9 @@
 |---|---|---|
 | N | `<leader>tdb` | DBeeを切り替える |
 
-### Markdown Preview
-
-定義元: [`lua/plugins/markdown-preview.lua`](../../home/dot_config/nvim/lua/plugins/markdown-preview.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>mp` | Markdownプレビューを切り替える |
-
 ### Leaf
 
-Markdownバッファでのみ有効です。
+Markdown バッファでのみ有効です。Leaf と WezTerm が必要です。ファイルを保存してから実行してください。
 
 定義元: [`after/ftplugin/markdown.lua`](../../home/dot_config/nvim/after/ftplugin/markdown.lua)
 
