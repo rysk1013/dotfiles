@@ -3,10 +3,10 @@ return {
     "lewis6991/gitsigns.nvim",
 
     config = function()
-      require("gitsigns").setup {
+      local gitsigns = require("gitsigns")
+      gitsigns.setup {
+        current_line_blame_formatter = " <summary> • <author_time:%m-%d-%Y %H:%M:%S> • <author> • <abbrev_sha>",
         on_attach = function(bufnr)
-          local gitsigns = require('gitsigns')
-
           local function map(mode, l, r, opts)
             opts = opts or {}
             opts.buffer = bufnr
@@ -68,6 +68,7 @@ return {
           map({'o', 'x'}, 'ih', gitsigns.select_hunk)
         end
       }
+      vim.keymap.set('n', '<leader>gb', gitsigns.toggle_current_line_blame, { desc = 'Toggle current line blame' })
     end,
   }
 }

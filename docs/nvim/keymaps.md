@@ -195,7 +195,7 @@ Markdownバッファでのみ有効です。
 
 ### Gitsigns
 
-Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内でのみ有効です。
+`<leader>gb` はどのバッファからでも使えます。ほかのキーは Gitsigns がアタッチされたバッファでのみ有効です。`<leader>gb` と `<leader>tb` は同じ表示を切り替えます。
 
 定義元: [`lua/plugins/gitsigns.lua`](../../home/dot_config/nvim/lua/plugins/gitsigns.lua)
 
@@ -209,22 +209,15 @@ Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内�
 | N | `<leader>hR` | バッファ全体をリセットする |
 | N | `<leader>hp` | hunkをプレビューする |
 | N | `<leader>hi` | hunkをインライン表示する |
-| N | `<leader>hb` | 現在行のblameを表示する |
+| N | `<leader>gb` | 現在行のコミット情報の表示を切り替える |
+| N | `<leader>hb` | 現在行のコミットの詳細と差分を表示する |
 | N | `<leader>hd` | indexとの差分を表示する |
 | N | `<leader>hD` | 直前のコミットとの差分を表示する |
 | N | `<leader>hQ` | リポジトリのhunkをQuickfixへ追加する |
 | N | `<leader>hq` | 現在のバッファのhunkをQuickfixへ追加する |
-| N | `<leader>tb` | 現在行のblame表示を切り替える |
+| N | `<leader>tb` | 現在行のコミット情報の表示を切り替える |
 | N | `<leader>tW` | word diffを切り替える |
 | V / O | `ih` | hunkを選択する |
-
-### Git Blame
-
-定義元: [`lua/plugins/git-blame.lua`](../../home/dot_config/nvim/lua/plugins/git-blame.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>gb` | Git blame表示を切り替える |
 
 ### Diffview
 
