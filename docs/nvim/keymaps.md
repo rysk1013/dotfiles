@@ -244,30 +244,6 @@ Markdown バッファでのみ有効です。Leaf と WezTerm が必要です。
 | I | `<S-Tab>` | 前のスニペット位置へ移動する |
 | I | `<C-k>` | シグネチャ表示を切り替える |
 
-## 無効化されているプラグイン
-
-以下は設定ファイルに定義されていますが、プラグインが`enabled = false`のため現在は有効ではありません。
-
-### Fyler
-
-定義元: [`lua/plugins/fyler.lua`](../../home/dot_config/nvim/lua/plugins/fyler.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>e` | Fylerを開く |
-
-### nvim-cmp
-
-定義元: [`lua/plugins/cmp.lua`](../../home/dot_config/nvim/lua/plugins/cmp.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| I | `<C-b>` | ドキュメントを上へスクロールする |
-| I | `<C-f>` | ドキュメントを下へスクロールする |
-| I | `<C-Space>` | 補完を開く |
-| I | `<C-e>` | 補完を閉じる |
-| I | `<CR>` | 候補を確定する |
-
 ## 補足
 
 - `<leader>tw`は行の折り返し、`<leader>tW`はGitsignsのword diffに分離されています。
