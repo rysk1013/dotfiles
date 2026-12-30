@@ -96,14 +96,6 @@
 |---|---|---|
 | N | `<leader>tt` | Treesitterノードを結合・分割する |
 
-### DBee
-
-定義元: [`lua/plugins/dbee.lua`](../../home/dot_config/nvim/lua/plugins/dbee.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>tdb` | DBeeを切り替える |
-
 ### Leaf
 
 Markdown バッファでのみ有効です。Leaf と WezTerm が必要です。ファイルを保存してから実行してください。
