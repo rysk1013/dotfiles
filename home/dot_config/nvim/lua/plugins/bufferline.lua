@@ -36,14 +36,6 @@ return {
           show_buffer_close_icons = false,
           show_close_icon = false,
           always_show_bufferline = true,
-          offsets = {
-            {
-              filetype = "SidebarNvim",
-              text = "Workspace",
-              text_align = "center",
-              separator = true,
-            },
-          },
         },
       }
     end,

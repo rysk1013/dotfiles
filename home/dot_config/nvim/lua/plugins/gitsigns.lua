@@ -2,11 +2,17 @@ return {
   {
     "lewis6991/gitsigns.nvim",
 
-    config = function()
-      require("gitsigns").setup {
-        on_attach = function(bufnr)
-          local gitsigns = require('gitsigns')
+    lazy = false,
 
+    keys = {
+      { "<leader>gb", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle current line blame" },
+    },
+
+    config = function()
+      local gitsigns = require("gitsigns")
+      gitsigns.setup {
+        current_line_blame_formatter = " <summary> • <author_time:%m-%d-%Y %H:%M:%S> • <author> • <abbrev_sha>",
+        on_attach = function(bufnr)
           local function map(mode, l, r, opts)
             opts = opts or {}
             opts.buffer = bufnr
@@ -61,7 +67,6 @@ return {
           map('n', '<leader>hq', gitsigns.setqflist)
 
           -- Toggles
-          map('n', '<leader>tb', gitsigns.toggle_current_line_blame)
           map('n', '<leader>tW', gitsigns.toggle_word_diff)
 
           -- Text object

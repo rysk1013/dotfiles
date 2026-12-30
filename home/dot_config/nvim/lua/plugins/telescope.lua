@@ -28,6 +28,7 @@ return {
           sorting_strategy = "ascending",
         },
       })
+      require("telescope").load_extension("fzf")
     end,
   }
 }

@@ -88,28 +88,6 @@
 |---|---|---|
 | N | `<leader>a` | Aerialを切り替える |
 
-### Sidebar
-
-定義元: [`lua/plugins/sideber.lua`](../../home/dot_config/nvim/lua/plugins/sideber.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>S` | Sidebarを切り替える |
-
-#### Sidebar内の既定キー
-
-`sideber.lua`ではSidebarの既定キーバインドを有効にしています。
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `q` | Sidebarを閉じる |
-| N | `j` / `<Down>` | 下へ移動する |
-| N | `k` / `<Up>` | 上へ移動する |
-| N | `e` | GitまたはDiagnostics欄で対象ファイルを開く |
-| N | `s` | Git欄でファイルをステージする |
-| N | `u` | Git欄でファイルをアンステージする |
-| N | `t` | Diagnostics欄のグループを展開・折り畳みする |
-
 ### Treesj
 
 定義元: [`lua/plugins/treesj.lua`](../../home/dot_config/nvim/lua/plugins/treesj.lua)
@@ -118,25 +96,9 @@
 |---|---|---|
 | N | `<leader>tt` | Treesitterノードを結合・分割する |
 
-### DBee
-
-定義元: [`lua/plugins/dbee.lua`](../../home/dot_config/nvim/lua/plugins/dbee.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>tdb` | DBeeを切り替える |
-
-### Markdown Preview
-
-定義元: [`lua/plugins/markdown-preview.lua`](../../home/dot_config/nvim/lua/plugins/markdown-preview.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>mp` | Markdownプレビューを切り替える |
-
 ### Leaf
 
-Markdownバッファでのみ有効です。
+Markdown バッファでのみ有効です。Leaf と WezTerm が必要です。ファイルを保存してから実行してください。
 
 定義元: [`after/ftplugin/markdown.lua`](../../home/dot_config/nvim/after/ftplugin/markdown.lua)
 
@@ -195,7 +157,7 @@ Markdownバッファでのみ有効です。
 
 ### Gitsigns
 
-Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内でのみ有効です。
+`<leader>gb` はどのバッファからでも使えます。ほかのキーは Gitsigns がアタッチされたバッファでのみ有効です。
 
 定義元: [`lua/plugins/gitsigns.lua`](../../home/dot_config/nvim/lua/plugins/gitsigns.lua)
 
@@ -209,22 +171,14 @@ Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内�
 | N | `<leader>hR` | バッファ全体をリセットする |
 | N | `<leader>hp` | hunkをプレビューする |
 | N | `<leader>hi` | hunkをインライン表示する |
-| N | `<leader>hb` | 現在行のblameを表示する |
+| N | `<leader>gb` | 現在行のコミット情報の表示を切り替える |
+| N | `<leader>hb` | 現在行のコミットの詳細と差分を表示する |
 | N | `<leader>hd` | indexとの差分を表示する |
 | N | `<leader>hD` | 直前のコミットとの差分を表示する |
 | N | `<leader>hQ` | リポジトリのhunkをQuickfixへ追加する |
 | N | `<leader>hq` | 現在のバッファのhunkをQuickfixへ追加する |
-| N | `<leader>tb` | 現在行のblame表示を切り替える |
 | N | `<leader>tW` | word diffを切り替える |
 | V / O | `ih` | hunkを選択する |
-
-### Git Blame
-
-定義元: [`lua/plugins/git-blame.lua`](../../home/dot_config/nvim/lua/plugins/git-blame.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>gb` | Git blame表示を切り替える |
 
 ### Diffview
 
@@ -264,25 +218,6 @@ Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内�
 | N | `<leader>dq` | デバッグを終了する |
 | N | `<leader>du` | DAP UIを切り替える |
 
-### Laravel
-
-定義元: [`lua/plugins/laravel.lua`](../../home/dot_config/nvim/lua/plugins/laravel.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>ll` | Laravel Pickerを開く |
-| N | `<leader>la` | Artisan Pickerを開く |
-| N | `<leader>lr` | Routes Pickerを開く |
-| N | `<leader>lm` | Make Pickerを開く |
-| N | `<leader>lc` | Custom Commands Pickerを開く |
-| N | `<leader>lo` | Resources Pickerを開く |
-| N | `<leader>lh` | Laravelドキュメントを開く |
-| N | `<leader>lt` | Laravel Code Actionsを開く |
-| N | `<leader>lu` | Artisan Hubを開く |
-| N | `<leader>lp` | Command Centerを開く |
-| N | `<C-g>` | View Finderを開く |
-| N | `gf` | Laravelリソースへ移動する。対象外では通常の`gf`として動作する |
-
 ### Blink
 
 [`lua/plugins/blink.lua`](../../home/dot_config/nvim/lua/plugins/blink.lua)で`keymap.preset = "default"`を選択しています。
@@ -300,32 +235,8 @@ Gitsignsのキーマップは、Gitsignsがアタッチされたバッファ内�
 | I | `<S-Tab>` | 前のスニペット位置へ移動する |
 | I | `<C-k>` | シグネチャ表示を切り替える |
 
-## 無効化されているプラグイン
-
-以下は設定ファイルに定義されていますが、プラグインが`enabled = false`のため現在は有効ではありません。
-
-### Fyler
-
-定義元: [`lua/plugins/fyler.lua`](../../home/dot_config/nvim/lua/plugins/fyler.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>e` | Fylerを開く |
-
-### nvim-cmp
-
-定義元: [`lua/plugins/cmp.lua`](../../home/dot_config/nvim/lua/plugins/cmp.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| I | `<C-b>` | ドキュメントを上へスクロールする |
-| I | `<C-f>` | ドキュメントを下へスクロールする |
-| I | `<C-Space>` | 補完を開く |
-| I | `<C-e>` | 補完を閉じる |
-| I | `<CR>` | 候補を確定する |
-
 ## 補足
 
 - `<leader>tw`は行の折り返し、`<leader>tW`はGitsignsのword diffに分離されています。
 - OilやDiffviewなどがプラグイン内部で提供する既定キーマップのうち、この設定で上書き・追加していないものは一覧の対象外です。
-- プラグインの更新により、BlinkやSidebarの既定キーマップが変化する可能性があります。
+- プラグインの更新により、Blink の既定キーマップが変化する可能性があります。
