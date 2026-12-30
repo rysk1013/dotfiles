@@ -2,6 +2,12 @@ return {
   {
     "lewis6991/gitsigns.nvim",
 
+    lazy = false,
+
+    keys = {
+      { "<leader>gb", "<cmd>Gitsigns toggle_current_line_blame<CR>", desc = "Toggle current line blame" },
+    },
+
     config = function()
       local gitsigns = require("gitsigns")
       gitsigns.setup {
@@ -61,14 +67,12 @@ return {
           map('n', '<leader>hq', gitsigns.setqflist)
 
           -- Toggles
-          map('n', '<leader>tb', gitsigns.toggle_current_line_blame)
           map('n', '<leader>tW', gitsigns.toggle_word_diff)
 
           -- Text object
           map({'o', 'x'}, 'ih', gitsigns.select_hunk)
         end
       }
-      vim.keymap.set('n', '<leader>gb', gitsigns.toggle_current_line_blame, { desc = 'Toggle current line blame' })
     end,
   }
 }
