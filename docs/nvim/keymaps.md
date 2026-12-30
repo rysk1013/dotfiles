@@ -88,28 +88,6 @@
 |---|---|---|
 | N | `<leader>a` | Aerialを切り替える |
 
-### Sidebar
-
-定義元: [`lua/plugins/sideber.lua`](../../home/dot_config/nvim/lua/plugins/sideber.lua)
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `<leader>S` | Sidebarを切り替える |
-
-#### Sidebar内の既定キー
-
-`sideber.lua`ではSidebarの既定キーバインドを有効にしています。
-
-| モード | キー | 動作 |
-|---|---|---|
-| N | `q` | Sidebarを閉じる |
-| N | `j` / `<Down>` | 下へ移動する |
-| N | `k` / `<Up>` | 上へ移動する |
-| N | `e` | GitまたはDiagnostics欄で対象ファイルを開く |
-| N | `s` | Git欄でファイルをステージする |
-| N | `u` | Git欄でファイルをアンステージする |
-| N | `t` | Diagnostics欄のグループを展開・折り畳みする |
-
 ### Treesj
 
 定義元: [`lua/plugins/treesj.lua`](../../home/dot_config/nvim/lua/plugins/treesj.lua)
@@ -321,4 +299,4 @@ Markdownバッファでのみ有効です。
 
 - `<leader>tw`は行の折り返し、`<leader>tW`はGitsignsのword diffに分離されています。
 - OilやDiffviewなどがプラグイン内部で提供する既定キーマップのうち、この設定で上書き・追加していないものは一覧の対象外です。
-- プラグインの更新により、BlinkやSidebarの既定キーマップが変化する可能性があります。
+- プラグインの更新により、Blink の既定キーマップが変化する可能性があります。

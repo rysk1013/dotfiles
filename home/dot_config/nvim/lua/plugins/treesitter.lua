@@ -127,7 +127,6 @@ return {
         'notify',
         'oil',
         'oil_preview',
-        'SidebarNvim',
         'snacks_dashboard',
         'snacks_layout_box',
         'snacks_notif',
