@@ -24,20 +24,82 @@ return {
     config = function()
       local ts = require('nvim-treesitter')
 
-      -- 非同期パーサー読み込みのための状態追跡
-      local parsers_loaded = {}
-      local parsers_pending = {}
-      local parsers_failed = {}
+      -- 導入中の言語ごとに、開始を待つバッファをまとめる。
+      local pending = {}
+      local site = vim.fs.joinpath(vim.fn.stdpath('data'), 'site')
 
-      local ns = vim.api.nvim_create_namespace('treesitter.async')
+      local function language(ft)
+        return vim.treesitter.language.get_lang(ft) or ft
+      end
 
-      -- ハイライトとインデントの開始を助ける関数
       local function start(buf, lang)
-        local ok = pcall(vim.treesitter.start, buf, lang)
+        if not vim.api.nvim_buf_is_loaded(buf) or language(vim.bo[buf].filetype) ~= lang then
+          return
+        end
+
+        local ok, err = pcall(vim.treesitter.start, buf, lang)
         if ok then
           vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        else
+          vim.notify(tostring(err), vim.log.levels.WARN)
         end
-        return ok
+      end
+
+      local function available(lang)
+        return lang:match('^[%w_]+$')
+          and #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) > 0
+      end
+
+      local function finish(lang)
+        local buffers = pending[lang]
+        pending[lang] = nil
+
+        -- 初回起動時は lazy.nvim の runtimepath 再構築で未作成の site が外れることがある。
+        local found = available(lang)
+        if not found and vim.uv.fs_stat(vim.fs.joinpath(site, 'parser', lang .. '.so')) then
+          local paths = vim.opt.runtimepath:get()
+          if not vim.tbl_contains(paths, site) then
+            table.insert(paths, 1, site)
+          end
+          -- 登録済みでも再設定して検索結果を更新する。
+          vim.opt.runtimepath = paths
+          found = available(lang)
+        end
+
+        if found then
+          for buf in pairs(buffers) do
+            start(buf, lang)
+          end
+        end
+      end
+
+      local function install(languages, buf)
+        local requested, missing = {}, {}
+        for _, lang in ipairs(languages) do
+          if not pending[lang] then
+            table.insert(requested, lang)
+            if buf or not available(lang) then
+              pending[lang] = {}
+              table.insert(missing, lang)
+            end
+          end
+          if buf then
+            pending[lang][buf] = true
+          end
+        end
+        if #requested == 0 then
+          return
+        end
+
+        ts.install(requested, { max_jobs = 8 }):await(vim.schedule_wrap(function(err)
+          -- 一括導入の一部が失敗しても、利用可能になった言語は開始する。
+          for _, lang in ipairs(missing) do
+            finish(lang)
+          end
+          if err then
+            vim.notify(tostring(err), vim.log.levels.WARN)
+          end
+        end))
       end
 
       -- lazy.nvimが全プラグインの読み込みを完了した後にコアパーサーをインストール
@@ -45,7 +107,7 @@ return {
         pattern = 'LazyDone',
         once = true,
         callback = function()
-          ts.install({
+          install({
             'bash',
             'comment',
             'css',
@@ -74,29 +136,8 @@ return {
             'vim',
             'vimdoc',
             'xml',
-          }, {
-            max_jobs = 8,
           })
         end,
-      })
-
-      -- 非同期パーサー読み込みのための装飾プロバイダー
-      vim.api.nvim_set_decoration_provider(ns, {
-        on_start = vim.schedule_wrap(function()
-          if #parsers_pending == 0 then
-            return false
-          end
-          for _, data in ipairs(parsers_pending) do
-            if vim.api.nvim_buf_is_valid(data.buf) then
-              if start(data.buf, data.lang) then
-                parsers_loaded[data.lang] = true
-              else
-                parsers_failed[data.lang] = true
-              end
-            end
-          end
-          parsers_pending = {}
-        end),
       })
 
       local group = vim.api.nvim_create_augroup('TreesitterSetup', { clear = true })
@@ -147,23 +188,12 @@ return {
             return
           end
 
-          local lang = vim.treesitter.language.get_lang(event.match) or event.match
-          local buf = event.buf
-
-          if parsers_failed[lang] then
-            return
+          local lang = language(event.match)
+          if not pending[lang] and available(lang) then
+            start(event.buf, lang)
+          elseif pending[lang] or require('nvim-treesitter.parsers')[lang] then
+            install({ lang }, event.buf)
           end
-
-          if parsers_loaded[lang] then
-            -- すでにパーサーが読み込まれているので、すぐに開始（早道）
-            start(buf, lang)
-          else
-            -- 非同期読み込みのためにキューに追加
-            table.insert(parsers_pending, { buf = buf, lang = lang })
-          end
-
-          -- 足りないパーサーを自動インストール（非同期、すでにインストールされていれば無操作）
-          ts.install({ lang })
         end,
       })
     end,
