@@ -1,3 +1,9 @@
+-- Tree-sitter CLI を事前にインストールする。
+-- macOS       Homebrew
+-- Windows     Scoop
+-- Linux・WSL2 パッケージマネージャーまたは公式配布バイナリ
+-- WSL2 では Linux 側にインストールする。
+
 local ensure_installed = {
   'bash',
   'comment',
