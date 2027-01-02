@@ -83,6 +83,7 @@ WSL2 では Windows の PowerShell からも Neovim と Yazi を起動し、[Win
 |---|---|
 | [Mac の Nix](nix.md) | 新しい Zsh で `nix config show experimental-features` に `nix-command` と `flakes` が含まれ、`nix store info` が成功する |
 | Bash・Vim | Mac で Bash を検出した場合、または Vim を有効にした場合に `chezmoi source-path ~/.bashrc` または `chezmoi source-path ~/.vimrc` が該当する管理元を指し、起動時に設定が読み込まれる |
+| Neovim の初回導入 | 新規の一時ホームでの初回起動と、同じホームでの再起動を比較する。各起動の終了値と対象機能の動作結果を個別に記録する |
 | Mac の Neovim・LazyVim | 通常起動と `NVIM_APPNAME=lazy-vim nvim` で設定を区別する。プラグイン更新時は該当する lazy-lock.json だけを[取り込み](editing.md)、他方やローカルファイルに変更がないことを確認する |
 | Windows の Neovim | stdpath("config") と配置先の一致、行番号、jj、テーマ、プラグインの起動エラー、lazy-lock.json の差分を確認する |
 | Windows の Yazi | ダーク時の Tokyo Night、隠しファイル、g → d で dotfiles への移動、! で PowerShell 7 が開くことを確認する |
